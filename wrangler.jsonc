@@ -1,0 +1,8 @@
+{
+  // Cloudflare Pages (free plan). Deploy with: sh cloudflare/deploy.sh
+  "name": "replicity",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "replicity-website", "database_id": "30ea1fd3-c84f-4f76-bf22-4a126d6aa39e" }],
+  "kv_namespaces": [{ "binding": "FILES", "id": "b5e2744daa9246baad6b4b7e086cce8e" }]
+}

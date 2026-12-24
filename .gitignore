@@ -3,3 +3,7 @@ api/config.php
 replicity-data/
 *.sqlite
 reference/
+.wrangler/
+.dev.vars*
+node_modules/
+dist/

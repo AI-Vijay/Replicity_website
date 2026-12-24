@@ -89,7 +89,9 @@ function session(): void {
     $_SESSION['seen'] = time();
 }
 function admin_file(): string { return data_dir() . '/admin.json'; }
-function admin_hash(): ?string { $f = admin_file(); return is_file($f) ? (json_decode((string) file_get_contents($f), true)['hash'] ?? null) : null; }
+function admin_get(string $k): ?string { $f = admin_file(); return is_file($f) ? (json_decode((string) file_get_contents($f), true)[$k] ?? null) : null; }
+function admin_hash(): ?string { return admin_get('hash'); }
+function username(mixed $v): string { $u = strtolower(trim(is_string($v) ? $v : '')); if (!preg_match('/^[a-z0-9._@-]{3,60}$/D', $u)) throw new Fail('Use a username of 3 or more letters, numbers, dots or dashes.'); return $u; }
 /* a password change signs out every other session */
 function signed_in(): bool { session(); $h = admin_hash(); return $h && hash_equals(hash('sha256', $h), (string) ($_SESSION['admin'] ?? '')); }
 function sign_in(): string {
@@ -97,10 +99,10 @@ function sign_in(): string {
     $_SESSION['admin'] = hash('sha256', (string) admin_hash());
     return $_SESSION['csrf'] = bin2hex(random_bytes(24));
 }
-function set_password(string $p): void {
+function set_password(string $user, string $p): void {
     if (strlen($p) < 10) throw new Fail('Use a password of at least 10 characters.');
     if (strlen($p) > 72) throw new Fail('Use a password of at most 72 characters.'); // bcrypt limit
-    write_file(admin_file(), (string) json_encode(['hash' => password_hash($p, PASSWORD_BCRYPT), 'set' => gmdate('c')]));
+    write_file(admin_file(), (string) json_encode(['user' => $user, 'hash' => password_hash($p, PASSWORD_BCRYPT), 'set' => gmdate('c')]));
     @chmod(admin_file(), 0600);
 }
 function need_admin(bool $write): void {
@@ -238,12 +240,13 @@ try {
             if (limited('login', 8, 900)) throw new Fail('Too many attempts. Please wait 15 minutes.', 429);
             $code = trim((string) @file_get_contents(data_dir() . '/SETUP-CODE.txt'));
             if ($code === '' || !hash_equals($code, strtoupper(trim((string) ($b['code'] ?? ''))))) { hit('login'); throw new Fail('This setup code is not correct.', 403); }
-            set_password((string) ($b['password'] ?? '')); @unlink(data_dir() . '/SETUP-CODE.txt');
+            set_password(username($b['username'] ?? ''), (string) ($b['password'] ?? '')); @unlink(data_dir() . '/SETUP-CODE.txt');
             out(['ok' => true, 'csrf' => sign_in(), 'rev' => revision()]);
         case 'login':
-            same_origin(); $h = admin_hash();
+            same_origin(); $h = admin_hash(); $b = body();
             if (limited('login', 8, 900)) throw new Fail('Too many attempts. Please wait 15 minutes.', 429);
-            if (!$h || !password_verify((string) (body()['password'] ?? ''), $h)) { hit('login'); throw new Fail('This password is not correct.', 403); }
+            $ok = $h && password_verify((string) ($b['password'] ?? ''), $h);
+            if (!$ok || !hash_equals((string) admin_get('user'), strtolower(trim((string) ($b['username'] ?? ''))))) { hit('login'); throw new Fail('The username or password is not correct.', 403); }
             run('DELETE FROM throttle WHERE k = ?', [client_key('login')]);
             out(['ok' => true, 'csrf' => sign_in(), 'rev' => revision()]);
         case 'logout': need_admin(true); session(); $_SESSION = []; session_destroy(); out(['ok' => true]);
@@ -251,7 +254,7 @@ try {
             need_admin(true); $b = body();
             if (limited('login', 8, 900)) throw new Fail('Too many attempts. Please wait 15 minutes.', 429);
             if (!password_verify((string) ($b['current'] ?? ''), (string) admin_hash())) { hit('login'); throw new Fail('The current password is not correct.', 403); }
-            set_password((string) ($b['password'] ?? '')); out(['ok' => true, 'csrf' => sign_in()]);
+            set_password((string) admin_get('user'), (string) ($b['password'] ?? '')); out(['ok' => true, 'csrf' => sign_in()]);
         case 'applications': need_admin(false); applications();
         case 'application.status':
             need_admin(true); $b = body(); $x = application((int) ($b['id'] ?? 0));

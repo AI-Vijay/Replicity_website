@@ -63,23 +63,24 @@
   function signedIn(r) { online = true; csrf = r.csrf; if (baseRev == null) baseRev = r.rev || null; D.getElementById("gate").hidden = true; D.body.classList.add("online"); render(); }
   function gate(mode, note) {
     var g = D.getElementById("gate"), box = D.getElementById("gatebox"); g.hidden = false; box.innerHTML = "";
-    var msg = h("p", { class: "gerr", role: "alert" }), pw = h("input", { type: "password", id: "g-pw", autocomplete: mode === "setup" ? "new-password" : "current-password" }), pw2 = h("input", { type: "password", id: "g-pw2", autocomplete: "new-password" }), code = h("input", { type: "text", id: "g-code", autocomplete: "off" });
+    var msg = h("p", { class: "gerr", role: "alert" }), pw = h("input", { type: "password", id: "g-pw", autocomplete: mode === "setup" ? "new-password" : "current-password" }), pw2 = h("input", { type: "password", id: "g-pw2", autocomplete: "new-password" }), code = h("input", { type: "text", id: "g-code", autocomplete: "off" }), user = h("input", { type: "text", id: "g-user", autocomplete: "username", autocapitalize: "none", spellcheck: "false" });
     if (mode === "error") { box.appendChild(h("h2", { text: "The website server is not ready" })); box.appendChild(h("p", { text: note })); box.appendChild(h("button", { type: "button", class: "b pri", text: "Try again", onclick: function () { location.reload(); } })); box.appendChild(h("button", { type: "button", class: "b", text: "Edit without the server", onclick: function () { g.hidden = true; } })); return; }
-    var form = h("form", {}, [h("h2", { text: mode === "setup" ? "Create the dashboard password" : "Sign in to the dashboard" }), h("p", { text: note || (mode === "setup" ? "In your hosting file manager, open the folder “replicity-data” (beside public_html) and copy the code from SETUP-CODE.txt." : "Editing, publishing and job applications are protected.") }),
+    var form = h("form", {}, [h("h2", { text: mode === "setup" ? "Create the dashboard sign-in" : "Sign in to the dashboard" }), h("p", { text: note || (mode === "setup" ? "In your hosting file manager, open the folder “replicity-data” (beside public_html) and copy the code from SETUP-CODE.txt." : "Editing, publishing and job applications are protected.") }),
       mode === "setup" ? h("div", {}, [h("label", { class: "l", for: "g-code", text: "Setup code" }), code]) : null,
+      h("label", { class: "l", for: "g-user", text: mode === "setup" ? "Choose a username" : "Username" }), user,
       h("label", { class: "l", for: "g-pw", text: mode === "setup" ? "New password (10 characters or more)" : "Password" }), pw,
       mode === "setup" ? h("div", {}, [h("label", { class: "l", for: "g-pw2", text: "Repeat the password" }), pw2]) : null, msg,
-      h("button", { type: "submit", class: "b pri", text: mode === "setup" ? "Create password" : "Sign in" })]);
+      h("button", { type: "submit", class: "b pri", text: mode === "setup" ? "Create sign-in" : "Sign in" })]);
     form.addEventListener("submit", function (e) {
       e.preventDefault(); msg.textContent = "";
       if (mode === "setup" && pw.value !== pw2.value) { msg.textContent = "The two passwords are different."; return; }
-      api(mode, { body: mode === "setup" ? { code: code.value, password: pw.value } : { password: pw.value } }).then(function (r) { signedIn(r); toast("Signed in"); }).catch(function (x) { msg.textContent = x.message; });
+      api(mode, { body: mode === "setup" ? { code: code.value, username: user.value, password: pw.value } : { username: user.value, password: pw.value } }).then(function (r) { signedIn(r); toast("Signed in"); }).catch(function (x) { msg.textContent = x.message; });
     });
-    box.appendChild(form); (mode === "setup" ? code : pw).focus();
+    box.appendChild(form); (mode === "setup" ? code : user).focus();
   }
   function startServer() {
     if (!/^https?:$/.test(location.protocol)) { D.getElementById("gate").hidden = true; return; }
-    api("status").then(function (r) { if (r.auth) signedIn(r); else gate(r.setup ? "setup" : "login"); })
+    api("status").then(function (r) { if (r.auth) signedIn(r); else gate(r.setup ? "setup" : "login", r.hint); })
       .catch(function (e) { if (e.none || !e.http) D.getElementById("gate").hidden = true; else gate("error", e.message); });
   }
   function uploadMedia(name, blob) { var fd = new FormData(); fd.append("file", blob, name); return api("media", { body: fd }).then(function (r) { return r.path; }); }
@@ -514,7 +515,7 @@
     head(m, "Save & publish", "Put your changes into the website folder, then online.");
     var fs = !!W.showDirectoryPicker;
     if (online) {
-      m.appendChild(card("Publish to the live website", [h("p", { style: "margin:0 0 10px", text: "Updates the home page, careers page, sitemap.xml and robots.txt on this server at once. The previous content is kept in replicity-data/backups." }), h("button", { type: "button", class: "b ok", text: "Publish to live website", onclick: publishLive })]));
+      m.appendChild(card("Publish to the live website", [h("p", { style: "margin:0 0 10px", text: "Updates the home page, careers page, sitemap.xml and robots.txt on this server at once. The last 20 versions of the content are kept on the server." }), h("button", { type: "button", class: "b ok", text: "Publish to live website", onclick: publishLive })]));
       var cp = h("input", { type: "password", autocomplete: "current-password", "aria-label": "Current password" }), np = h("input", { type: "password", autocomplete: "new-password", "aria-label": "New password" });
       m.appendChild(card("Dashboard password", [h("div", { class: "row" }, [h("div", {}, [h("label", { class: "l", text: "Current password" }), cp]), h("div", {}, [h("label", { class: "l", text: "New password (10 or more)" }), np])]), h("button", { type: "button", class: "b", style: "margin-top:12px", text: "Change password", onclick: function () { api("password", { body: { current: cp.value, password: np.value } }).then(function (r) { csrf = r.csrf; cp.value = np.value = ""; toast("Password changed"); }).catch(function (e) { toast(e.message, true); }); } })]));
     }
@@ -636,7 +637,7 @@
   function downloadZip() {
     status("Building the .zip…");
     var out = clone(DATA), media = extractMedia(out), root = "replicity-site/", entries = [], missing = [];
-    var engineFiles = ["admin.html", "favicon.svg", "READ ME FIRST.txt", "files/README.txt", "src/app.js", "src/admin.js", "src/styles.css", "src/index.template.html", ".htaccess", "api/index.php", "api/config.sample.php", "api/.user.ini"];
+    var engineFiles = ["admin.html", "favicon.svg", "READ ME FIRST.txt", "files/README.txt", "src/app.js", "src/admin.js", "src/styles.css", "src/index.template.html", ".htaccess", "api/index.php", "api/config.sample.php", "api/.user.ini", "cloudflare/worker.js", "cloudflare/deploy.sh", "cloudflare/404.html", "wrangler.jsonc", "_headers"];
     return Promise.all(engineFiles.map(function (p) { return engine(p).then(function (t) { if (t) entries.push({ name: root + p, data: t }); }); })).then(function () {
       var F = {}; entries.forEach(function (e) { F[e.name.slice(root.length)] = e.data; });
       entries.push({ name: root + "src/bundle.js", data: "window.RP_FILES = " + JSON.stringify(F).split("</").join("<\\/") + ";\n" });

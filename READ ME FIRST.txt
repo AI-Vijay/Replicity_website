@@ -30,12 +30,27 @@ including the hidden file .htaccess and the api folder.
   - Open yourdomain/admin.html. The server creates a private folder named
     replicity-data BESIDE public_html (not inside it).
   - Open replicity-data/SETUP-CODE.txt in the File Manager, copy the code
-    into the dashboard and choose a password.
-  - Forgot the password? Delete replicity-data/admin.json and open
+    into the dashboard and choose a username and password.
+  - Forgot the sign-in? Delete replicity-data/admin.json and open
     admin.html again: a new setup code is created. Nothing else is lost.
 
   replicity-data holds the job applications, CVs and content backups.
   Never move it into public_html. Include it in your hosting backups.
+
+------------------------------------------------------------
+2b. OR FREE ON CLOUDFLARE  (no PHP needed)
+------------------------------------------------------------
+  - In this folder: npx wrangler@4 login, then sh cloudflare/deploy.sh
+  - Two secrets are needed once: npx wrangler@4 pages secret put AUTH_KEY
+    --project-name replicity (any long random text), and the same for
+    SETUP_CODE (capital letters and numbers). Then deploy once more.
+  - Open /admin.html and enter the SETUP_CODE to create the sign-in.
+  - Forgot the sign-in? Run:
+    npx wrangler@4 d1 execute replicity-website --remote --command
+    "DELETE FROM settings WHERE k='admin'"   and set it up again.
+  - Publishing from the dashboard changes the live site directly. Deploying a
+    changed src/content.js from this folder replaces what was published.
+    After deploying new website code, click Publish once in the dashboard.
 
 ------------------------------------------------------------
 3. SETTINGS TO FILL IN  (all in the dashboard, then Publish)
