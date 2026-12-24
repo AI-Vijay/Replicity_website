@@ -70,9 +70,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .burger{display:none;width:44px;height:44px;margin-left:auto;border-radius:50%;border:1px solid var(--line-2);position:relative}
 .burger i{position:absolute;left:13px;right:13px;height:1.5px;background:#fff;transition:transform .4s var(--ease),opacity .3s}
-.burger i:nth-child(1){top:17px}.burger i:nth-child(2){top:25px}
-.menu-open .burger i:nth-child(1){transform:translateY(4px) rotate(45deg)}
-.menu-open .burger i:nth-child(2){transform:translateY(-4px) rotate(-45deg)}
+.burger i:nth-child(1){top:14px}.burger i:nth-child(2){top:20px}.burger i:nth-child(3){top:26px}
+.menu-open .burger i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.menu-open .burger i:nth-child(2){opacity:0}
+.menu-open .burger i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 .mmenu{position:fixed;inset:0;z-index:45;background:rgba(8,21,35,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   display:flex;flex-direction:column;justify-content:center;padding:100px var(--pad) 40px;gap:6px;
   clip-path:circle(0 at calc(100% - 44px) 38px);transition:clip-path .7s var(--ease);visibility:hidden}
