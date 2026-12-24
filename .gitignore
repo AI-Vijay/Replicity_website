@@ -1,0 +1,5 @@
+# never commit server settings, applicant data or the reference site
+api/config.php
+replicity-data/
+*.sqlite
+reference/
