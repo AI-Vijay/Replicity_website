@@ -1,6 +1,6 @@
 /* Replicity website content. Edit from admin.html (the dashboard), not by hand. */
 window.RP_CONTENT = {
-  "version": 3,
+  "version": 6,
   "visible": {
     "strip": true,
     "services": true,
@@ -24,9 +24,9 @@ window.RP_CONTENT = {
     "established": "2022",
     "showEstablished": false,
     "domain": "",
-    "metaTitle": "Traffic Simulation & Transport Modelling, India | Replicity",
-    "metaDescription": "Calibrated traffic simulation and transport modelling for Indian cities: corridor and junction studies, signal design, traffic surveys and road safety audits.",
-    "keywords": "traffic simulation India, transport modelling consultant, microsimulation, Aimsun Next, junction capacity analysis, junction design, signal timing, OD matrix calibration, traffic impact assessment, road safety audit IRC SP 88, public transport planning, BRT, pedestrian analysis, traffic survey company India, crowd management Kumbh 2027, Simhastha 2028 mobility, traffic consultant Chhatrapati Sambhajinagar, Maharashtra",
+    "metaTitle": "Traffic Simulation & Transport Modelling | Replicity",
+    "metaDescription": "Traffic simulation, transport modelling and road safety for cities and highways: corridor and junction studies, scenario testing, signal design, traffic surveys and road safety audits. Based in India, taking on projects worldwide.",
+    "keywords": "traffic simulation consultant, traffic simulation India, transport modelling consultant, microsimulation, Aimsun Next, junction capacity analysis, junction design, signal timing, OD matrix calibration, traffic impact assessment, road safety audit IRC SP 88, public transport planning, BRT, pedestrian analysis, traffic survey company India, crowd management Kumbh 2027, Simhastha 2028 mobility, traffic consultant Chhatrapati Sambhajinagar, Maharashtra",
     "ogImage": "files/media/og-image.png",
     "updated": "December 2026",
     "googleVerification": ""
@@ -47,7 +47,8 @@ window.RP_CONTENT = {
     "logo": "",
     "logoHeight": 30,
     "logoVariant": "grid",
-    "logoBg": "transparent"
+    "logoBg": "transparent",
+    "showTagline": false
   },
   "sections": [
     {
@@ -64,7 +65,7 @@ window.RP_CONTENT = {
     },
     {
       "id": "stats",
-      "label": "Numbers",
+      "label": "At a glance",
       "show": true,
       "nav": false
     },
@@ -94,8 +95,14 @@ window.RP_CONTENT = {
     },
     {
       "id": "sectors",
-      "label": "Who we serve",
+      "label": "Who we work with",
       "show": true,
+      "nav": false
+    },
+    {
+      "id": "clients",
+      "label": "Our clients",
+      "show": false,
       "nav": false
     },
     {
@@ -106,7 +113,7 @@ window.RP_CONTENT = {
     },
     {
       "id": "advisory",
-      "label": "Advisory",
+      "label": "Advisors",
       "show": true,
       "nav": true
     },
@@ -130,8 +137,7 @@ window.RP_CONTENT = {
     }
   ],
   "hero": {
-    "eyebrow": "Traffic simulation & transport modelling · India",
-    "badge": "Chhatrapati Sambhajinagar, India",
+    "eyebrow": "",
     "headlineLine1": "Traffic decisions,",
     "headlineLine2": "tested before",
     "line1": "Traffic decisions,",
@@ -139,189 +145,273 @@ window.RP_CONTENT = {
     "line3": "they are built.",
     "highlight": "tested",
     "highlightWord": "tested",
-    "lead": "Replicity builds calibrated micro, meso and macro traffic models of Indian roads, so authorities and consultants can see queues, saturation and route shifts before construction begins.",
+    "lead": "Replicity is a transport planning and traffic engineering company. We measure how roads and junctions perform today, test proposed corridors, flyovers and interchanges before they are built, and turn the evidence into practical designs.",
     "ctaPrimary": "Discuss a project",
-    "ctaSecondary": "See how we model",
-    "hud": true,
-    "hudCaption": "Background: a live signalised-grid microsimulation running in your browser. IDM car-following, mixed Indian fleet, fixed-time green wave.",
-    "stats": [
-      {
-        "value": "3",
-        "suffix": "",
-        "label": "Model scales"
-      },
-      {
-        "value": "96",
-        "suffix": "",
-        "label": "Zones"
-      },
-      {
-        "value": "30",
-        "suffix": "/30",
-        "label": "Travel-time paths"
-      }
-    ]
+    "ctaSecondary": "Explore our services"
   },
   "strip": [
-    "Microsimulation",
-    "Mesoscopic DTA",
-    "Static / macro assignment",
-    "Aimsun Next workflows",
-    "OD matrix estimation",
-    "Signal timing & green waves",
-    "Queue & spillback analysis",
-    "Saturation flow surveys",
-    "IRC:106 · IRC:65 · IRC:93",
-    "Indo-HCM 2017",
-    "Crowd & event mobility",
-    "GEH · RMSE · travel-time validation",
-    "Junction design & swept paths",
-    "Bus & BRT planning",
+    "Traffic simulation: micro, meso and macro",
+    "Scenario development & testing",
+    "Existing traffic problems & solutions",
+    "Junction & geometric design",
+    "Signal design & coordination",
+    "Traffic impact assessment",
+    "Public transport planning",
+    "Pedestrian & crowd mobility",
     "Road safety audits · IRC:SP:88",
-    "Traffic surveys & video analytics"
+    "Traffic surveys & drone studies",
+    "IRC & Indo-HCM standards",
+    "Simulation software for mixed traffic"
   ],
   "ticker": {
     "items": [
-      "Microsimulation",
-      "Mesoscopic DTA",
-      "Static / macro assignment",
-      "Aimsun Next workflows",
-      "OD matrix estimation",
-      "Signal timing & green waves",
-      "Queue & spillback analysis",
-      "Saturation flow surveys",
-      "IRC:106 · IRC:65 · IRC:93",
-      "Indo-HCM 2017",
-      "Crowd & event mobility",
-      "GEH · RMSE · travel-time validation",
-      "Junction design & swept paths",
-      "Bus & BRT planning",
+      "Traffic simulation: micro, meso and macro",
+      "Scenario development & testing",
+      "Existing traffic problems & solutions",
+      "Junction & geometric design",
+      "Signal design & coordination",
+      "Traffic impact assessment",
+      "Public transport planning",
+      "Pedestrian & crowd mobility",
       "Road safety audits · IRC:SP:88",
-      "Traffic surveys & video analytics"
+      "Traffic surveys & drone studies",
+      "IRC & Indo-HCM standards",
+      "Simulation software for mixed traffic"
     ]
   },
   "stats": {
-    "eyebrow": "Our standard",
-    "heading": "Every model is calibrated against observed traffic.",
-    "items": [],
-    "intro": "Modelled counts, travel times and queues are compared with field measurements, and each parameter change is logged so a reviewer can check the result."
+    "eyebrow": "At a glance",
+    "heading": "Replicity in numbers.",
+    "intro": "A traffic simulation and transport planning company based in Chhatrapati Sambhajinagar, India, taking on projects in India and abroad.",
+    "groupLabel": "The company",
+    "items": [
+      {
+        "value": "11",
+        "suffix": "+",
+        "label": "Service areas",
+        "note": "From traffic simulation and junction design to road safety audits and surveys."
+      },
+      {
+        "value": "2",
+        "suffix": "",
+        "label": "Our software and tools",
+        "note": "Simulation and congestion analytics, in development."
+      },
+      {
+        "value": "5",
+        "suffix": "",
+        "label": "Core team",
+        "note": "Traffic modelling, AI and data science."
+      },
+      {
+        "value": "7",
+        "suffix": "+",
+        "label": "Technical advisors & support",
+        "note": "Including faculty and researchers from IIT Delhi."
+      }
+    ],
+    "founderLabel": "Founder's project experience",
+    "founderIntro": "",
+    "founderItems": [
+      {
+        "value": "7",
+        "suffix": "+",
+        "label": "Projects completed",
+        "note": ""
+      },
+      {
+        "value": "4",
+        "suffix": "+",
+        "label": "Ongoing projects",
+        "note": ""
+      },
+      {
+        "value": "6",
+        "suffix": "+",
+        "label": "Cities",
+        "note": ""
+      }
+    ],
+    "map": {
+      "ongoingLabel": "Ongoing",
+      "completedLabel": "Completed",
+      "base": {
+        "name": "Chhatrapati Sambhajinagar",
+        "label": "Base",
+        "lat": 19.8762,
+        "lng": 75.3433,
+        "side": "bottom",
+        "showName": false
+      },
+      "cities": [
+        {
+          "name": "Bhopal",
+          "lat": 23.2599,
+          "lng": 77.4126,
+          "side": "bottom",
+          "note": ""
+        },
+        {
+          "name": "Ujjain",
+          "lat": 23.1765,
+          "lng": 75.7885,
+          "side": "left",
+          "note": ""
+        },
+        {
+          "name": "Lucknow",
+          "lat": 26.8467,
+          "lng": 80.9462,
+          "side": "right",
+          "note": ""
+        },
+        {
+          "name": "Jabalpur",
+          "lat": 23.1815,
+          "lng": 79.9864,
+          "side": "right",
+          "note": ""
+        },
+        {
+          "name": "Rewa",
+          "lat": 24.5373,
+          "lng": 81.3042,
+          "side": "right",
+          "note": ""
+        },
+        {
+          "name": "Niwari",
+          "note": "Sagar, Madhya Pradesh",
+          "lat": 25.3496,
+          "lng": 78.7994,
+          "side": "left"
+        }
+      ],
+      "projects": [
+        {
+          "title": "City-wide traffic model",
+          "city": "Bhopal",
+          "status": "ongoing",
+          "card": "Bhopal City-Wide Traffic Model"
+        },
+        {
+          "title": "28 km green corridor microsimulation",
+          "city": "Lucknow",
+          "status": "ongoing",
+          "card": "Green Corridor Traffic Simulation Study"
+        },
+        {
+          "title": "Hari Phatak bridge traffic circulation plan",
+          "city": "Ujjain",
+          "status": "completed",
+          "card": "Hari Phatak Bridge Traffic Circulation Plan"
+        },
+        {
+          "title": "Proposed ROB at Niwari Railway Station: feasibility assessment and road safety audit",
+          "city": "Niwari",
+          "status": "ongoing",
+          "card": ""
+        },
+        {
+          "title": "Elevated corridor: four alternative alignments",
+          "city": "Ujjain",
+          "status": "completed",
+          "card": "Ujjain Elevated Corridor Traffic Simulation"
+        },
+        {
+          "title": "4-lane Western Bypass: trumpet interchanges and safety audit",
+          "city": "Bhopal",
+          "status": "completed",
+          "card": "Proposed 4-Lane Western Bhopal Bypass"
+        },
+        {
+          "title": "ISBT corridor flyover: feasibility and road safety audit",
+          "city": "Jabalpur",
+          "status": "completed",
+          "card": "Flyover Feasibility & Road Safety Audits"
+        },
+        {
+          "title": "Gwarighat Road flyover: feasibility and road safety audit",
+          "city": "Jabalpur",
+          "status": "completed",
+          "card": "Flyover Feasibility & Road Safety Audits"
+        },
+        {
+          "title": "College Square to Dhekha Tiraha flyover: feasibility and road safety audit",
+          "city": "Rewa",
+          "status": "completed",
+          "card": "Flyover Feasibility & Road Safety Audits"
+        }
+      ],
+      "hint": "Point at a city on the map to see its projects.",
+      "hintTouch": "Tap a city on the map to see its projects."
+    }
   },
   "services": {
     "eyebrow": "Services",
-    "heading": "The right model for each traffic question.",
-    "intro": "A signal plan, a flyover, a bus network and a pilgrimage surge need different tools. We collect the data, pick the model scale that answers the question, calibrate it until it holds up at review, and carry it through to design.",
+    "heading": "Traffic and transport services, end to end.",
+    "intro": "We work on the traffic problems of existing roads as well as on proposed roads, flyovers and transit. Every service is backed by field data and, where it helps the decision, a simulation model.",
     "items": [
       {
         "code": "01",
         "number": "01",
+        "group": "Simulation & modelling",
         "icon": "micro",
         "art": "flow",
         "artImage": "",
         "core": true,
-        "tag": "MICRO",
-        "title": "Microsimulation",
-        "short": "Vehicle-by-vehicle models of junctions and corridors.",
-        "detail": "Car-following, lane-changing and gap acceptance tuned to Indian mixed traffic, including two-wheeler filtering and non-lane-based movement. Outputs are queue length, delay and LOS per approach, plus 2D/3D video your stakeholders can follow.",
+        "tag": "SIMULATION",
+        "title": "Traffic simulation & modelling",
+        "short": "Micro, meso and macro models of junctions, corridors and whole cities, built on field data.",
+        "detail": "We build the model at the scale the question needs. Microsimulation follows every vehicle through junctions and corridors, including two-wheelers and lane-less movement. Mesoscopic models show how traffic reroutes across a network over time, for closures, diversions and construction phasing. Macroscopic models cover whole cities with zone systems and origin-destination demand.\n\nEvery model is calibrated and validated against the counts, travel times and queues observed on site, so its results can be relied on.",
         "bullets": [
-          "Calibrated driver behaviour",
-          "Queue, delay and LOS per approach",
-          "2D / 3D video for review meetings",
-          "Stress tests from base to +30% demand"
+          "Microsimulation: junctions & corridors",
+          "Mesoscopic: network-wide rerouting",
+          "Macroscopic: city & regional demand",
+          "Calibrated & validated on field data"
         ]
       },
       {
         "code": "02",
         "number": "02",
+        "group": "Simulation & modelling",
         "icon": "meso",
         "art": "flow",
         "artImage": "",
         "core": true,
-        "tag": "MESO",
-        "title": "Mesoscopic & dynamic assignment",
-        "short": "Network-wide time-dependent routing for diversions and phasing.",
-        "detail": "Dynamic traffic assignment for road closures, metro and flyover construction phasing, and incident diversions. Platoons move through the network minute by minute, so you see where rerouted traffic lands and when.",
+        "tag": "SCENARIOS",
+        "title": "Scenario development & testing",
+        "short": "Design options, demand growth and phasing tested on the model before a decision is made.",
+        "detail": "Once a model reproduces today's traffic, we use it to test what comes next: the existing network against design options, horizon-year demand, stress tests at higher traffic, construction-phase diversions, signal and one-way schemes, and special events. Each scenario is reported in the terms decision makers use: travel time, delay, queue length, level of service and network speed.",
         "bullets": [
+          "Existing network vs design options",
+          "Demand growth & stress tests",
           "Construction-phase diversions",
-          "Dynamic user equilibrium",
-          "Time-dependent path flows",
-          "Network-wide delay maps"
+          "Travel time, delay & LOS outputs"
         ]
       },
       {
         "code": "03",
         "number": "03",
-        "icon": "macro",
-        "art": "data",
+        "group": "Simulation & modelling",
+        "icon": "junction",
+        "art": "signal",
         "artImage": "",
         "core": true,
-        "tag": "MACRO",
-        "title": "Strategic / macro modelling",
-        "short": "Zone systems, OD demand and static equilibrium for whole cities.",
-        "detail": "City and regional models with multi-modal OD matrices, static user-equilibrium assignment, select-link analysis and V/C mapping. Used for corridor forecasts, bypass and ring-road justification, and to feed detailed micro models with defensible demand.",
+        "tag": "SOLUTIONS",
+        "title": "Existing traffic problems & solutions",
+        "short": "Congestion and bottlenecks on today's roads diagnosed and fixed, often without new construction.",
+        "detail": "Not every problem needs a flyover. We find where and why a corridor or junction fails, using site visits, drone video and measured saturation flow, then test practical fixes: channelisation, signal retiming, turn restrictions, median openings, bus stop relocation, parking and encroachment management, and low-cost geometric changes. Capacity is checked to IRC and Indo-HCM, and each fix is tested before it goes on site.",
         "bullets": [
-          "Zone system & network coding",
-          "Multi-modal OD matrices",
-          "Select-link & V/C maps",
-          "Horizon-year forecasts"
+          "Bottleneck & queue diagnosis",
+          "Capacity to IRC & Indo-HCM",
+          "Low-cost traffic management fixes",
+          "Before and after evaluation"
         ]
       },
       {
         "code": "04",
         "number": "04",
-        "icon": "od",
-        "art": "data",
-        "artImage": "",
-        "core": false,
-        "tag": "CALIBRATION",
-        "title": "OD calibration & validation",
-        "short": "Demand matched to counts, travel times and congestion patterns.",
-        "detail": "OD matrices from roadside interviews, ANPR, counts and GPS travel times, adjusted until the model reproduces what the street shows. Reported transparently: GEH per count, R², travel-time subpaths, and a log of every change made.",
-        "bullets": [
-          "Matrix estimation from counts",
-          "GEH and R² per count site",
-          "Travel-time subpaths",
-          "Full change log"
-        ]
-      },
-      {
-        "code": "05",
-        "number": "05",
-        "icon": "junction",
-        "art": "signal",
-        "artImage": "",
-        "core": false,
-        "tag": "CAPACITY",
-        "title": "Junction & corridor capacity",
-        "short": "Saturation flow, PCU-based capacity, rotary and weaving checks.",
-        "detail": "Capacity from measured saturation headways, not textbook defaults. PCU-based analysis to IRC:106 and Indo-HCM, rotary entry and weaving capacity to IRC:65, and corridor bottleneck diagnosis down to the lane that fails first.",
-        "bullets": [
-          "Measured saturation flow",
-          "IRC:106 / Indo-HCM PCU",
-          "Rotary weaving to IRC:65",
-          "Bottleneck diagnosis"
-        ]
-      },
-      {
-        "code": "06",
-        "number": "06",
-        "icon": "signal",
-        "art": "signal",
-        "artImage": "",
-        "core": false,
-        "tag": "SIGNALS",
-        "title": "Signal timing & coordination",
-        "short": "Cycle, splits, offsets and pedestrian clearance that work in practice.",
-        "detail": "Webster and HCM-based cycle design checked in simulation, phase sequences with pedestrian clearance, and offset optimisation for green waves along arterials. Tested against real arrival patterns before field deployment.",
-        "bullets": [
-          "Cycle and phase design",
-          "Pedestrian clearance",
-          "Green-wave offsets",
-          "Before / after evaluation"
-        ]
-      },
-      {
-        "code": "07",
-        "number": "07",
         "icon": "design",
         "art": "signal",
         "artImage": "",
@@ -335,29 +425,50 @@ window.RP_CONTENT = {
           "Swept-path analysis",
           "Crossings & pedestrian refuges",
           "Construction-ready drawings"
-        ]
+        ],
+        "group": "Design & planning"
       },
       {
-        "code": "08",
-        "number": "08",
+        "code": "05",
+        "number": "05",
+        "icon": "signal",
+        "art": "signal",
+        "artImage": "",
+        "core": false,
+        "tag": "SIGNALS",
+        "title": "Signal design & coordination",
+        "short": "Cycle, splits, offsets and pedestrian clearance that work in practice.",
+        "detail": "Webster and HCM-based cycle design checked in simulation, phase sequences with pedestrian clearance, and offset optimisation for green waves along arterials. Tested against real arrival patterns before field deployment.",
+        "bullets": [
+          "Cycle and phase design",
+          "Pedestrian clearance",
+          "Green-wave offsets",
+          "Before / after evaluation"
+        ],
+        "group": "Design & planning"
+      },
+      {
+        "code": "06",
+        "number": "06",
         "icon": "tia",
         "art": "data",
         "artImage": "",
         "core": false,
         "tag": "IMPACT",
-        "title": "Traffic impact assessment & simulation",
-        "short": "Forecast flows, congestion and development impact, with mitigation that clears review.",
-        "detail": "Calibrated simulation to forecast the traffic impact of a proposed development: hospitals, malls, townships, logistics parks and institutions. Trip generation, distribution and assignment, base and horizon-year scenarios, capacity and level of service, access and circulation design, and mitigation tested so the numbers hold up at review.",
+        "title": "Traffic impact assessment",
+        "short": "Traffic impact of new developments forecast, with mitigation that clears review.",
+        "detail": "The traffic impact of a proposed development, such as a hospital, mall, township, logistics park or institution: trip generation, distribution and assignment, base and horizon-year scenarios, capacity and level of service, access and circulation design, and mitigation measures tested in simulation so the numbers hold up at review.",
         "bullets": [
           "Trip generation & assignment",
           "Base and horizon scenarios",
           "Capacity & LOS",
           "Mitigation testing"
-        ]
+        ],
+        "group": "Design & planning"
       },
       {
-        "code": "09",
-        "number": "09",
+        "code": "07",
+        "number": "07",
         "icon": "transit",
         "art": "transit",
         "artImage": "",
@@ -371,11 +482,12 @@ window.RP_CONTENT = {
           "Headway & fleet sizing",
           "Depot & terminal planning",
           "IPT integration & bus priority"
-        ]
+        ],
+        "group": "Design & planning"
       },
       {
-        "code": "10",
-        "number": "10",
+        "code": "08",
+        "number": "08",
         "icon": "ped",
         "art": "ped",
         "artImage": "",
@@ -389,11 +501,12 @@ window.RP_CONTENT = {
           "Footpath LOS",
           "Crossing demand & delay",
           "Accessibility review"
-        ]
+        ],
+        "group": "Design & planning"
       },
       {
-        "code": "11",
-        "number": "11",
+        "code": "09",
+        "number": "09",
         "icon": "crowd",
         "art": "ped",
         "artImage": "",
@@ -407,11 +520,12 @@ window.RP_CONTENT = {
           "Holding-area staging",
           "Shuttle and parking plans",
           "Emergency egress checks"
-        ]
+        ],
+        "group": "Design & planning"
       },
       {
-        "code": "12",
-        "number": "12",
+        "code": "10",
+        "number": "10",
         "icon": "safety",
         "art": "safety",
         "artImage": "",
@@ -425,11 +539,12 @@ window.RP_CONTENT = {
           "Risk register & severity ranking",
           "Cost-of-fix estimates",
           "Simulated conflict analysis"
-        ]
+        ],
+        "group": "Safety & data"
       },
       {
-        "code": "13",
-        "number": "13",
+        "code": "11",
+        "number": "11",
         "icon": "survey",
         "art": "data",
         "artImage": "",
@@ -437,107 +552,108 @@ window.RP_CONTENT = {
         "tag": "SURVEYS",
         "title": "Traffic surveys & data collection",
         "short": "Manual and automatic counts, OD studies, speed-delay, parking and video analytics.",
-        "detail": "Field data anywhere in India: classified volume and turning-movement counts, origin–destination and roadside-interview surveys, speed-and-delay runs, queue lengths and saturation headways, parking accumulation and duration, pedestrian counts, and video analytics. Every dataset is geo-tagged, time-stamped and delivered raw alongside the summary, so you can reuse it.",
+        "detail": "Field data for any study area: classified volume and turning-movement counts, origin-destination and roadside-interview surveys, speed-and-delay runs, queue lengths and saturation headways, parking accumulation and duration, pedestrian counts, and video analytics. Every dataset is geo-tagged, time-stamped and delivered raw alongside the summary, so you can reuse it.",
         "bullets": [
           "Classified & turning counts",
           "OD & roadside interviews",
           "Speed-delay & queue surveys",
           "Parking & video analytics"
-        ]
+        ],
+        "group": "Safety & data"
       }
     ]
   },
   "approach": [
     {
       "number": "01",
-      "title": "Scope & KPIs",
-      "body": "Study area, peak periods, zone system and the decision the model must support. Agreed before anything is coded.",
+      "title": "Understand the problem",
+      "body": "Site visits and discussions with the agency to agree the study area, the time periods and the decision the work must support.",
       "items": [
-        "Peak hour · study cordon · KPIs"
+        "Site visit · scope · KPIs"
       ]
     },
     {
       "number": "02",
-      "title": "Field data",
-      "body": "Classified turning counts, queue lengths, saturation headways, travel-time runs and drone or CCTV video.",
+      "title": "Collect data",
+      "body": "Traffic counts, travel-time runs, queue observations, drone video, and any existing drawings, signal plans and survey data.",
       "items": [
-        "TMC · queue · headway · TT"
+        "Counts · travel time · drone video"
       ]
     },
     {
       "number": "03",
-      "title": "Network coding",
-      "body": "Lane-level geometry, signal plans, turn bans, lane use, medians and U-turns, PCU equivalents for the local fleet mix.",
+      "title": "Build the model",
+      "body": "Road network, junctions, signals and demand coded at the scale the question needs, from a single junction to a whole city.",
       "items": [
-        "Lane-level geometry"
+        "Micro · meso · macro"
       ]
     },
     {
       "number": "04",
-      "title": "Calibration",
-      "body": "Driver behaviour and OD demand adjusted until modelled counts match observed ones, across replications, not one lucky seed.",
+      "title": "Calibrate & validate",
+      "body": "The model is adjusted until it reproduces what was observed on site, then checked against data that was not used to build it.",
       "items": [
-        "Target GEH < 5 on ≥ 85% of counts"
+        "Counts · travel times · queues"
       ]
     },
     {
       "number": "05",
-      "title": "Validation",
-      "body": "Checked on data not used in calibration: travel-time subpaths, queue lengths and observed congestion patterns.",
+      "title": "Develop & test scenarios",
+      "body": "Design options, demand growth, stress tests and traffic management measures compared side by side on the same model.",
       "items": [
-        "Independent TT + queue checks"
+        "Options · stress tests"
       ]
     },
     {
       "number": "06",
-      "title": "Scenarios & decision",
-      "body": "Do-minimum against options, demand stress tests, and outputs authorities read: maps, LOS tables and narrated video.",
+      "title": "Recommend & support",
+      "body": "Clear findings, conceptual drawings, simulation videos and presentations for the agency, with support through review and implementation.",
       "items": [
-        "Options · stress test · video"
+        "Report · drawings · video"
       ]
     }
   ],
   "method": {
     "eyebrow": "Method",
-    "heading": "From field counts to a model that stands up to review.",
-    "intro": "Every engagement follows the same six steps. Each one leaves a record, so a reviewer can trace any number back to the street.",
+    "heading": "How a typical study comes together.",
+    "intro": "These are the usual stages of a simulation study. Each project is scoped to its own question, so some stages go deeper and some are not needed at all.",
     "steps": [
       {
-        "title": "Scope & KPIs",
-        "body": "Study area, peak periods, zone system and the decision the model must support. Agreed before anything is coded.",
-        "metric": "Peak hour · study cordon · KPIs"
+        "title": "Scoping & site reconnaissance",
+        "body": "A site reconnaissance and a scoping meeting with the agency fix the study area, peak periods, design year and the indicators the decision will be judged on.",
+        "metric": "Study area · peak periods · KPIs"
       },
       {
-        "title": "Field data",
-        "body": "Classified turning counts, queue lengths, saturation headways, travel-time runs and drone or CCTV video.",
-        "metric": "TMC · queue · headway · TT"
+        "title": "Collect data",
+        "body": "Traffic counts, travel-time runs, queue observations, drone video, and any existing drawings, signal plans and survey data.",
+        "metric": "Counts · travel time · drone video"
       },
       {
-        "title": "Network coding",
-        "body": "Lane-level geometry, signal plans, turn bans, lane use, medians and U-turns, PCU equivalents for the local fleet mix.",
-        "metric": "Lane-level geometry"
+        "title": "Build the model",
+        "body": "Road network, junctions, signals and demand coded at the scale the question needs, from a single junction to a whole city.",
+        "metric": "Micro · meso · macro"
       },
       {
-        "title": "Calibration",
-        "body": "Driver behaviour and OD demand adjusted until modelled counts match observed ones, across replications, not one lucky seed.",
-        "metric": "Target GEH < 5 on ≥ 85% of counts"
+        "title": "Calibrate & validate",
+        "body": "The model is adjusted until it reproduces what was observed on site, then checked against data that was not used to build it.",
+        "metric": "Counts · travel times · queues"
       },
       {
-        "title": "Validation",
-        "body": "Checked on data not used in calibration: travel-time subpaths, queue lengths and observed congestion patterns.",
-        "metric": "Independent TT + queue checks"
+        "title": "Develop & test scenarios",
+        "body": "Design options, demand growth, stress tests and traffic management measures compared side by side on the same model.",
+        "metric": "Options · stress tests"
       },
       {
-        "title": "Scenarios & decision",
-        "body": "Do-minimum against options, demand stress tests, and outputs authorities read: maps, LOS tables and narrated video.",
-        "metric": "Options · stress test · video"
+        "title": "Recommend & support",
+        "body": "Clear findings, conceptual drawings, simulation videos and presentations for the agency, with support through review and implementation.",
+        "metric": "Report · drawings · video"
       }
     ]
   },
   "about": {
     "heading": "Models that are checked against the street, not just drawn.",
-    "body": "Replicity builds calibrated micro, meso and macro traffic models of Indian roads, so authorities and consultants can see queue spillback, saturation and route shift before a single barricade moves.",
-    "vision": "Indian streets and mass-event corridors where every movement is designed from measured data.",
+    "body": "Replicity builds calibrated micro, meso and macro traffic models of roads and networks, so authorities and consultants can see queue spillback, saturation and route shift before a single barricade moves.",
+    "vision": "Streets, highways and mass-event corridors where every movement is designed from measured data.",
     "mission": "Deliver calibrated simulations and clear mobility insights that reviewers can build from and defend.",
     "points": [
       {
@@ -627,208 +743,238 @@ window.RP_CONTENT = {
   ],
   "projects": [
     {
-      "title": "Bhopal City-Wide Macroscopic Traffic Model",
+      "title": "Bhopal City-Wide Traffic Model",
       "location": "Bhopal, Madhya Pradesh",
-      "year": "2026–Present",
-      "description": "Developing a city-wide macroscopic model using TomTom origin–destination demand. Static assignment calibrated on 30 subpaths against Google Maps travel times, with congested junction validation and testing of new North–South connectivity alignments.",
-      "photo": "",
-      "video": ""
+      "year": "2026 to present",
+      "description": "A city-wide macroscopic model of Bhopal built on origin-destination demand. Static assignment is calibrated on 30 travel-time subpaths against observed travel times, the most congested junctions are validated, and new north-south connections are being tested.",
+      "photo": "files/media/projects/bhopal-city-model.jpg",
+      "video": "files/media/projects/bhopal-city-model.mp4"
     },
     {
       "title": "Green Corridor Traffic Simulation Study",
       "location": "Lucknow, Uttar Pradesh",
-      "year": "2026–Present",
-      "description": "Building an integrated 28 km microsimulation model, covering a 14 km operational stretch for calibration and validation and extending to a further 14 km under-construction stretch.",
-      "photo": "",
-      "video": ""
+      "year": "2026 to present",
+      "description": "An integrated 28 km microsimulation model: a 14 km operational stretch for calibration and validation, extended over a further 14 km under construction.",
+      "photo": "files/media/projects/lucknow-twm.jpg",
+      "video": "files/media/projects/lucknow-twm.mp4"
     },
     {
-      "title": "Traffic Circulation Plan — Hari Phatak Bridge",
+      "title": "Hari Phatak Bridge Traffic Circulation Plan",
       "location": "Ujjain, Madhya Pradesh",
-      "year": "2026–Present",
-      "description": "Simulating the bridge and proposed connecting roads, comparing existing and proposed layouts, stress-testing network performance and identifying bottlenecks.",
-      "photo": "",
-      "video": ""
+      "year": "2026 to present",
+      "description": "Simulation of the Hari Phatak bridge and its proposed connecting roads,. Existing and proposed layouts are compared, the network is stress-tested at higher demand, and bottlenecks and conflict points are identified with recommended fixes.",
+      "photo": "files/media/projects/hari-phatak.jpg",
+      "video": "files/media/projects/hari-phatak.mp4"
     },
     {
-      "title": "Proposed 4-Lane Western Bhopal Bypass",
-      "location": "Bhopal, Madhya Pradesh",
-      "year": "Jul–Sep 2026",
-      "description": "Microsimulated two trumpet interchanges on the 35.6 km bypass and developed peak-hour O/D demand using traffic counts and TomTom O/D shares. Stress-tested demand up to +150%; the trumpet-loop U-turn became a critical bottleneck beyond +125%.",
-      "photo": "",
-      "video": ""
-    },
-    {
-      "title": "Flyover Feasibility Assessment & Road Safety Audit",
+      "title": "Flyover Feasibility & Road Safety Audits",
       "location": "Jabalpur and Rewa, Madhya Pradesh",
-      "year": "Apr–Aug 2026",
-      "description": "Led safety assessment of three proposed flyover corridors using IRC guidelines and the URSA Toolkit. Calibrated microsimulation models and tested 15+ scenarios to compare operational performance and safety.",
-      "photo": "",
-      "video": ""
+      "year": "Apr to Aug 2026",
+      "description": "Three separate studies with the same scope, for proposed flyovers on the ISBT corridor and Gwarighat Road in Jabalpur and on the College Square to Dhekha Tiraha corridor in Rewa. Each combined an urban road safety audit (IRC:SP:88 and the URSA toolkit), drone surveys of the key junctions, and calibrated microsimulation of the existing network and the flyover options.",
+      "photo": "files/media/projects/jabalpur-rewa-drone.jpg",
+      "video": "files/media/projects/jabalpur-rewa-drone.mp4"
     },
     {
       "title": "Ujjain Elevated Corridor Traffic Simulation",
       "location": "Ujjain, Madhya Pradesh",
-      "year": "Feb–Mar 2026",
-      "description": "Simulated the existing network and four alternative alignments. The existing network reached gridlock at 115% demand, while the recommended option sustained demand up to 220%.",
-      "photo": "",
-      "video": ""
+      "year": "Feb to Mar 2026",
+      "description": "Simulation of the existing network and four alternative alignments for the elevated corridor. The existing network reached gridlock at 115% of today's demand, while the recommended option carried up to 220%.",
+      "photo": "files/media/projects/ujjain-elevated-corridor.jpg",
+      "video": "files/media/projects/ujjain-elevated-corridor.mp4"
     },
     {
-      "title": "Olof Palme Marg — Outer Ring Road Improvement",
-      "location": "New Delhi",
-      "year": "Mar–May 2025",
-      "description": "Modelled a 2.8 km Outer Ring Road corridor and validated it with GEH 4.3 and travel-time error below 15%. Lane closures increased travel time by 127%; bus bays reduced delay by 8% and improved speeds by 4%.",
-      "photo": "",
-      "video": ""
-    },
-    {
-      "title": "Signalised Intersection Traffic Modelling",
-      "location": "IIT Delhi, New Delhi",
-      "year": "Apr 2024–May 2025",
-      "description": "Simulated a four-leg intersection at the IIT Delhi Flyover in VISSIM with heterogeneous traffic calibrated for Indian conditions. Evaluated average travel time, vehicle delay and queue lengths for each movement.",
-      "photo": "",
-      "video": ""
-    },
-    {
-      "title": "Trajectory-Based Traffic Safety & Vehicle Performance",
-      "location": "India",
-      "year": "Sep–Nov 2024",
-      "description": "Analysed 3,598 vehicle trajectories to evaluate speed compliance and acceleration profiles across seven vehicle types. Buses were identified as the most erratic vehicle category.",
+      "title": "Proposed 4-Lane Western Bhopal Bypass",
+      "location": "Bhopal, Madhya Pradesh",
+      "year": "Jul to Sep 2026",
+      "description": "Microsimulation of two trumpet interchanges on the 35.6 km bypass, with peak-hour OD demand developed from traffic counts and origin-destination shares. Demand was stress-tested up to +150%; the trumpet-loop U-turn became the critical bottleneck beyond +125%.",
       "photo": "",
       "video": ""
     }
   ],
   "work": {
-    "eyebrow": "Projects led by our Founder",
-    "heading": "Traffic systems, tested against real-world conditions.",
-    "intro": "Selected traffic simulation, modelling and road-safety projects spanning city networks, corridors and critical junctions.",
+    "eyebrow": "Founder's project experience",
+    "heading": "Real corridors, junctions and city networks.",
+    "intro": "Simulation, road safety and planning studies, shown with the videos and photos from the work itself.",
     "items": [
       {
-        "title": "Bhopal City-Wide Macroscopic Traffic Model",
+        "title": "Bhopal City-Wide Traffic Model",
         "place": "Bhopal, Madhya Pradesh",
-        "year": "2026–Present",
-        "kind": "Macro · Aimsun · OD demand calibration",
-        "summary": "Developing a city-wide macroscopic model using TomTom origin–destination demand. Static assignment calibrated on 30 subpaths against Google Maps travel times, with congested junction validation and testing of new North–South connectivity alignments.",
+        "year": "2026 to present",
+        "kind": "Macro · City-wide model",
+        "summary": "A city-wide macroscopic model of Bhopal built on origin-destination demand. Static assignment is calibrated on 30 travel-time subpaths against observed travel times, the most congested junctions are validated, and new north-south connections are being tested.",
         "metrics": [
-          "30 subpaths calibrated",
-          "TomTom O/D demand",
-          "North–South connectivity"
-        ]
+          "30 of 30 subpaths calibrated",
+          "City-wide OD demand",
+          "North-south connectivity"
+        ],
+        "video": "files/media/projects/bhopal-city-model.mp4",
+        "poster": "files/media/projects/bhopal-city-model.jpg",
+        "videoLabel": "Watch the model summary",
+        "duration": "1:52",
+        "loop": false,
+        "photos": [
+          "files/media/projects/bhopal-city-model-calibration.jpg",
+          "files/media/projects/bhopal-city-model-validation.jpg",
+          "files/media/projects/bhopal-city-model-summary.jpg"
+        ],
+        "image": ""
       },
       {
         "title": "Green Corridor Traffic Simulation Study",
         "place": "Lucknow, Uttar Pradesh",
-        "year": "2026–Present",
+        "year": "2026 to present",
         "kind": "Micro · Corridor simulation",
-        "summary": "Building an integrated 28 km microsimulation model, covering a 14 km operational stretch for calibration and validation and extending to a further 14 km under-construction stretch.",
+        "summary": "An integrated 28 km microsimulation model: a 14 km operational stretch for calibration and validation, extended over a further 14 km under construction.\n\nThe video shows one simulated intersection on the corridor, Teele Wali Masjid, comparing the existing and proposed layouts.",
         "metrics": [
           "28 km integrated model",
           "14 km operational stretch",
-          "Calibration & validation"
-        ]
+          "Existing vs proposed layouts"
+        ],
+        "video": "files/media/projects/lucknow-twm.mp4",
+        "poster": "files/media/projects/lucknow-twm.jpg",
+        "videoLabel": "Watch: Teele Wali Masjid intersection, existing vs proposed",
+        "duration": "3:52",
+        "loop": false,
+        "photos": [
+          "files/media/projects/lucknow-twm-proposed.jpg",
+          "files/media/projects/lucknow-twm-conflict.jpg"
+        ],
+        "image": ""
       },
       {
-        "title": "Traffic Circulation Plan — Hari Phatak Bridge",
+        "title": "Hari Phatak Bridge Traffic Circulation Plan",
         "place": "Ujjain, Madhya Pradesh",
-        "year": "2026–Present",
+        "year": "2026",
         "kind": "Micro · Network alternatives",
-        "summary": "Simulating the bridge and proposed connecting roads, comparing existing and proposed layouts, stress-testing network performance and identifying bottlenecks.",
+        "summary": "Simulation of the Hari Phatak bridge and its proposed connecting roads. Existing and proposed layouts are compared, the network is stress-tested at higher demand, and bottlenecks and conflict points are identified with recommended fixes.",
         "metrics": [
           "Existing vs proposed layouts",
-          "Bridge & connecting roads",
-          "Bottleneck assessment"
-        ]
+          "Stress tested to +75% demand",
+          "Conflict points identified"
+        ],
+        "video": "files/media/projects/hari-phatak.mp4",
+        "poster": "files/media/projects/hari-phatak.jpg",
+        "videoLabel": "Watch the circulation plan summary",
+        "duration": "3:46",
+        "loop": false,
+        "photos": [
+          "files/media/projects/hari-phatak-aerial.jpg",
+          "files/media/projects/hari-phatak-conflicts.jpg"
+        ],
+        "image": ""
       },
       {
-        "title": "Proposed 4-Lane Western Bhopal Bypass",
-        "place": "Bhopal, Madhya Pradesh",
-        "year": "Jul–Sep 2026",
-        "kind": "Micro · Interchange stress testing",
-        "summary": "Microsimulated two trumpet interchanges on the 35.6 km bypass and developed peak-hour O/D demand using traffic counts and TomTom O/D shares. Stress-tested demand up to +150%; the trumpet-loop U-turn became a critical bottleneck beyond +125%.",
-        "metrics": [
-          "35.6 km bypass",
-          "Demand stress-tested to +150%",
-          "Bottleneck beyond +125%"
-        ]
-      },
-      {
-        "title": "Flyover Feasibility Assessment & Road Safety Audit",
+        "title": "Flyover Feasibility & Road Safety Audits",
         "place": "Jabalpur and Rewa, Madhya Pradesh",
-        "year": "Apr–Aug 2026",
-        "kind": "Road safety · Micro simulation",
-        "summary": "Led safety assessment of three proposed flyover corridors using IRC guidelines and the URSA Toolkit. Calibrated microsimulation models and tested 15+ scenarios to compare operational performance and safety.",
+        "year": "Apr to Aug 2026",
+        "kind": "Road safety · Microsimulation",
+        "summary": "Three separate studies with the same scope, for proposed flyovers on the ISBT corridor and Gwarighat Road in Jabalpur and on the College Square to Dhekha Tiraha corridor in Rewa. Each combined an urban road safety audit (IRC:SP:88 and the URSA toolkit), drone surveys of the key junctions, and calibrated microsimulation of the existing network and the flyover options.",
         "metrics": [
-          "3 flyover corridors",
+          "3 studies, 3 corridors",
           "8 audited locations rated Poor",
           "15+ scenarios tested"
-        ]
+        ],
+        "video": "files/media/projects/jabalpur-rewa-drone.mp4",
+        "poster": "files/media/projects/jabalpur-rewa-drone.jpg",
+        "videoLabel": "Drone survey footage",
+        "duration": "",
+        "loop": true,
+        "photos": [
+          "files/media/projects/jabalpur-isbt-deendayal-chowk.jpg",
+          "files/media/projects/jabalpur-bandariya-tiraha.jpg",
+          "files/media/projects/rewa-jai-stambh-chowk.jpg",
+          "files/media/projects/jabalpur-isbt-3d-simulation.jpg",
+          "files/media/projects/rewa-3d-simulation.jpg",
+          "files/media/projects/rewa-site-visit.jpg"
+        ],
+        "image": ""
       },
       {
         "title": "Ujjain Elevated Corridor Traffic Simulation",
         "place": "Ujjain, Madhya Pradesh",
-        "year": "Feb–Mar 2026",
+        "year": "Feb to Mar 2026",
         "kind": "Micro · Alignment evaluation",
-        "summary": "Simulated the existing network and four alternative alignments. The existing network reached gridlock at 115% demand, while the recommended option sustained demand up to 220%.",
+        "summary": "Simulation of the existing network and four alternative alignments for the elevated corridor. The existing network reached gridlock at 115% of today's demand, while the recommended option carried up to 220%.",
         "metrics": [
           "4 alternative alignments",
           "Gridlock at 115% demand",
           "Recommended option: 220%"
-        ]
+        ],
+        "video": "files/media/projects/ujjain-elevated-corridor.mp4",
+        "poster": "files/media/projects/ujjain-elevated-corridor.jpg",
+        "videoLabel": "Watch the 3D walkthrough of the corridor",
+        "duration": "3:35",
+        "loop": false,
+        "photos": [
+          "files/media/projects/ujjain-existing-vs-recommended.jpg",
+          "files/media/projects/ujjain-alignment-aerial.jpg",
+          "files/media/projects/ujjain-elevated-corridor-rob.jpg"
+        ],
+        "image": ""
       },
       {
-        "title": "Olof Palme Marg — Outer Ring Road Improvement",
+        "title": "Proposed 4-Lane Western Bhopal Bypass",
+        "place": "Bhopal, Madhya Pradesh",
+        "year": "Jul to Sep 2026",
+        "kind": "Micro · Interchange stress testing",
+        "summary": "Traffic simulation and a design-stage road safety audit for the proposed 35.6 km, 4-lane Western Bhopal Bypass. Both trumpet interchanges, at 11 Mile (Ratanpur) and near Phanda, were microsimulated with peak-hour OD demand from classified counts and probe-data OD shares, then stress-tested to +150%.\n\nAt 11 Mile, the U-turn through the trumpet loop becomes the bottleneck beyond +125%; Phanda runs without bottlenecks up to +150%. The audit (IRC:SP:88-2019) sets out the marking, signage, barrier and crash-cushion requirements.",
+        "metrics": [
+          "2 trumpet interchanges",
+          "Stress tested to +150%",
+          "IRC:SP:88 safety audit"
+        ],
+        "video": "files/media/projects/western-bypass-trumpet.mp4",
+        "poster": "files/media/projects/western-bypass-trumpet.jpg",
+        "videoLabel": "Watch the trumpet interchange simulation",
+        "duration": "1:08",
+        "loop": false,
+        "photos": [
+          "files/media/projects/western-bypass-alignment.jpg",
+          "files/media/projects/western-bypass-11-mile-model.jpg",
+          "files/media/projects/western-bypass-stress-test.jpg",
+          "files/media/projects/western-bypass-safety-audit.jpg"
+        ],
+        "image": ""
+      }
+    ],
+    "researchHeading": "Research projects",
+    "researchIntro": "",
+    "research": [
+      {
+        "title": "Outer Ring Road corridor improvement, Olof Palme Marg",
         "place": "New Delhi",
-        "year": "Mar–May 2025",
-        "kind": "Aimsun · Corridor improvement",
-        "summary": "Modelled a 2.8 km Outer Ring Road corridor and validated it with GEH 4.3 and travel-time error below 15%. Lane closures increased travel time by 127%; bus bays reduced delay by 8% and improved speeds by 4%.",
-        "metrics": [
-          "2.8 km corridor",
-          "GEH 4.3",
-          "Bus bays: 8% lower delay"
-        ]
+        "year": "Mar to May 2025",
+        "summary": "Modelled a 2.8 km corridor, validated with GEH 4.3 and travel-time error below 15%. Lane closures raised travel time by 127%; bus bays cut delay by 8%."
       },
       {
-        "title": "Signalised Intersection Traffic Modelling",
+        "title": "Signalised intersection modelling",
         "place": "IIT Delhi, New Delhi",
-        "year": "Apr 2024–May 2025",
-        "kind": "VISSIM · Intersection modelling",
-        "summary": "Simulated a four-leg intersection at the IIT Delhi Flyover in VISSIM with heterogeneous traffic calibrated for Indian conditions. Evaluated average travel time, vehicle delay and queue lengths for each movement.",
-        "metrics": [
-          "4-leg intersection",
-          "Heterogeneous traffic",
-          "Travel time · delay · queues"
-        ]
+        "year": "Apr 2024 to May 2025",
+        "summary": "A four-leg intersection at the IIT Delhi flyover, simulated with heterogeneous traffic calibrated for Indian conditions, reporting travel time, delay and queues for each movement."
       },
       {
-        "title": "Trajectory-Based Traffic Safety & Vehicle Performance",
+        "title": "Trajectory-based traffic safety & vehicle performance",
         "place": "India",
-        "year": "Sep–Nov 2024",
-        "kind": "Traffic safety · Data analytics",
-        "summary": "Analysed 3,598 vehicle trajectories to evaluate speed compliance and acceleration profiles across seven vehicle types. Buses were identified as the most erratic vehicle category.",
-        "metrics": [
-          "3,598 trajectories",
-          "7 vehicle types",
-          "74% speed compliance"
-        ]
+        "year": "Sep to Nov 2024",
+        "summary": "Analysis of 3,598 vehicle trajectories for speed compliance and acceleration across seven vehicle types. Buses were the most erratic category."
       }
     ]
   },
   "products": {
     "eyebrow": "Products",
-    "heading": "Software built for Indian traffic conditions.",
-    "intro": "Alongside consulting, we are building software for Indian traffic conditions. Both products are under development.",
+    "heading": "Software built for real-world mixed traffic.",
+    "intro": "Alongside consulting, we are building our own software for mixed, heterogeneous traffic. Both products are in development.",
     "items": [
       {
         "name": "Replicity Traffic Studio",
-        "kind": "Simulation platform",
-        "status": "Under development",
-        "body": "A desktop simulation platform with micro, meso and static engines, lane-level network editing, roundabouts and median U-turns, mixed-fleet Indian driver behaviours, and import and export of .ang models.",
+        "kind": "Traffic simulation software",
+        "status": "In development",
+        "body": "Our own traffic simulation software for mixed, heterogeneous traffic. We are building it to be the first simulator with road-safety parameters integrated into the simulation itself, IRC standards built in, and an AI-based chatbot assistant that helps set up models and explains the results.",
         "bullets": [
-          "Micro, meso and static engines",
-          "Lane-level editing",
-          "Indian mixed-fleet behaviour",
-          ".ang import and export"
+          "Road-safety parameters built in",
+          "IRC standards built in",
+          "AI-based chatbot assistant",
+          "Mixed-traffic behaviour"
         ],
         "image": "",
         "link": ""
@@ -836,13 +982,13 @@ window.RP_CONTENT = {
       {
         "name": "Replicity Argus",
         "kind": "Congestion intelligence",
-        "status": "Under development",
-        "body": "Turns repeated observations of city congestion into a time-lapse and a ranked list of congested links, each joined to its road, junctions, land use and nearby places, with a plain-language assistant for questions.",
+        "status": "In development",
+        "body": "Turns repeated observations of city congestion into a time-lapse and a ranked list of congested links. Each link is joined to its road, its junctions, nearby places, and the land use and land cover around it, with a chatbot assistant to answer questions.",
         "bullets": [
           "Congestion time-lapse",
           "Ranked congested links",
-          "Land use around each link",
-          "Ask-in-plain-language assistant"
+          "Land use & land cover analysis",
+          "Chatbot assistant"
         ],
         "image": "",
         "link": ""
@@ -854,32 +1000,36 @@ window.RP_CONTENT = {
     "heading": "For the agencies that plan, build and run roads.",
     "items": [
       {
-        "title": "Highway authorities",
-        "body": "Interchanges, toll plazas, service roads and construction diversions on national and state highways."
+        "title": "National highways",
+        "body": "NHAI and MoRTH projects: interchanges, flyovers, bypasses, toll plazas and construction diversions."
       },
       {
-        "title": "Metro & transit agencies",
-        "body": "Station access, feeder buses, and road capacity during and after construction."
+        "title": "Public Works Departments",
+        "body": "State PWD and district PWD divisions: flyover feasibility, junction improvement and road safety audits."
       },
       {
-        "title": "Smart-city command centres",
-        "body": "Models and dashboards that turn ICCC camera and signal data into decisions."
+        "title": "Road development corporations",
+        "body": "State road development corporations and authorities: corridor studies, traffic forecasts and safety audits for state highways and major district roads."
       },
       {
-        "title": "Event & pilgrimage administrations",
-        "body": "Crowd and vehicle plans for melas, Kumbh, festivals and stadium events."
+        "title": "Development authorities & municipal corporations",
+        "body": "City development authorities, municipal corporations and Smart City SPVs: city traffic models, corridor plans, junction redesign and parking."
       },
       {
-        "title": "Municipal corporations & traffic police",
-        "body": "Junction redesigns, signal retiming, one-way schemes and parking policy tested before the trial week."
+        "title": "Traffic police & district administration",
+        "body": "Signal timing, diversions, one-way schemes and traffic plans for festivals and events."
       },
       {
-        "title": "Engineering consultancies",
-        "body": "Specialist modelling as a sub-consultant inside DPR, feasibility and TIA teams."
+        "title": "Mela & pilgrimage administrations",
+        "body": "Simhastha and Kumbh mela administrations, temple trusts and district authorities: crowd and vehicle circulation plans."
       },
       {
-        "title": "Real-estate & infrastructure developers",
-        "body": "Traffic impact assessments, access design and approvals for townships, malls, hospitals and logistics parks."
+        "title": "Metro rail & city bus agencies",
+        "body": "Metro rail corporations and city bus companies: station access, feeder routes and traffic during construction."
+      },
+      {
+        "title": "DPR & design consultants",
+        "body": "Specialist traffic modelling and road safety inputs for DPR, feasibility and design teams."
       }
     ]
   },
@@ -926,7 +1076,7 @@ window.RP_CONTENT = {
       },
       {
         "name": "Tanaji Bodadkar",
-        "role": "AI & Transportation Modelling Intern ",
+        "role": "AI & Transportation Modelling",
         "credential": "Replicity",
         "bio": "",
         "photo": "files/media/tanaji-bodadkar-profile.webp",
@@ -939,12 +1089,60 @@ window.RP_CONTENT = {
   "staff": [],
   "advisors": [
     {
-      "name": "IIT Delhi Advisory Group",
-      "role": "Technical & advisory support",
-      "credential": "IIT Delhi",
-      "bio": "Traffic engineering · microsimulation · city-scale modelling · road safety · AI & data science",
+      "name": "Prof. Sai Chand",
+      "role": "IIT Delhi",
+      "group": "Technical advisors",
+      "bio": "",
       "photo": "",
-      "video": ""
+      "linkedin": ""
+    },
+    {
+      "name": "Prof. Rahul Goel",
+      "role": "IIT Delhi",
+      "group": "Technical advisors",
+      "bio": "",
+      "photo": "",
+      "linkedin": ""
+    },
+    {
+      "name": "Meherab Nazir",
+      "role": "PhD candidate, TRIPC, IIT Delhi",
+      "group": "Technical support",
+      "bio": "",
+      "photo": "",
+      "linkedin": ""
+    },
+    {
+      "name": "Marsha Khan",
+      "role": "PhD candidate, TRIPC, IIT Delhi",
+      "group": "Technical support",
+      "bio": "",
+      "photo": "",
+      "linkedin": ""
+    },
+    {
+      "name": "Parth Parikh",
+      "role": "PhD candidate, TRIPC, IIT Delhi",
+      "group": "Technical support",
+      "bio": "",
+      "photo": "",
+      "linkedin": ""
+    },
+    {
+      "name": "Naveed Pathan",
+      "role": "PhD candidate, TRIPC, IIT Delhi",
+      "group": "Technical support",
+      "bio": "",
+      "photo": "",
+      "linkedin": ""
+    },
+    {
+      "name": "Shivanshu Singh",
+      "role": "Independent consultant, road safety domain expert",
+      "group": "Technical support",
+      "bio": "",
+      "photo": "",
+      "linkedin": ""
     }
   ],
   "reviews": [],
@@ -956,7 +1154,7 @@ window.RP_CONTENT = {
   "faqs": [
     {
       "q": "Which software do you use?",
-      "a": "Aimsun Next for most micro, meso and macro work, plus our own tools for Indian mixed traffic and congestion analysis. You receive the model files, not only the report."
+      "a": "Aimsun Next for most micro, meso and macro work, plus our own tools for mixed traffic and congestion analysis. You receive the model files, not only the report."
     },
     {
       "q": "How long does a study take?",
@@ -968,7 +1166,7 @@ window.RP_CONTENT = {
     },
     {
       "q": "Can you collect traffic data for us?",
-      "a": "Yes. Classified and turning-movement counts, OD and roadside-interview surveys, speed and delay runs, queue and saturation-flow surveys, parking, pedestrian counts and video analytics, anywhere in India. Raw data is delivered with the summary."
+      "a": "Yes. Classified and turning-movement counts, OD and roadside-interview surveys, speed and delay runs, queue and saturation-flow surveys, parking, pedestrian counts and video analytics, in India or abroad. Raw data is delivered with the summary."
     },
     {
       "q": "Do you also prepare designs and drawings?",
@@ -993,7 +1191,7 @@ window.RP_CONTENT = {
     "items": [
       {
         "q": "Which software do you use?",
-        "a": "Aimsun Next for most micro, meso and macro work, plus our own tools for Indian mixed traffic and congestion analysis. You receive the model files, not only the report."
+        "a": "Aimsun Next for most micro, meso and macro work, plus our own tools for mixed traffic and congestion analysis. You receive the model files, not only the report."
       },
       {
         "q": "How long does a study take?",
@@ -1005,7 +1203,7 @@ window.RP_CONTENT = {
       },
       {
         "q": "Can you collect traffic data for us?",
-        "a": "Yes. Classified and turning-movement counts, OD and roadside-interview surveys, speed and delay runs, queue and saturation-flow surveys, parking, pedestrian counts and video analytics, anywhere in India. Raw data is delivered with the summary."
+        "a": "Yes. Classified and turning-movement counts, OD and roadside-interview surveys, speed and delay runs, queue and saturation-flow surveys, parking, pedestrian counts and video analytics, in India or abroad. Raw data is delivered with the summary."
       },
       {
         "q": "Do you also prepare designs and drawings?",
@@ -1032,36 +1230,54 @@ window.RP_CONTENT = {
     "metaDescription": "Work with Replicity on traffic simulation, transport modelling, surveys and mobility software in Chhatrapati Sambhajinagar. See open roles and send your CV.",
     "eyebrow": "Careers",
     "heading": "Build the models behind better roads.",
-    "intro": "Replicity is a traffic simulation and transport modelling studio in Chhatrapati Sambhajinagar. We work on live corridor, junction and city-network studies, and develop our own simulation software.",
-    "aboutHeading": "What you would work on",
-    "points": [
-      {
-        "title": "Traffic modelling & simulation",
-        "body": "Micro, meso and macro models of Indian corridors, junctions and city networks, calibrated against field data."
-      },
-      {
-        "title": "Surveys & transport data",
-        "body": "Classified counts, origin–destination studies, travel-time runs and the video analytics that feed every model."
-      },
-      {
-        "title": "AI & data science",
-        "body": "Congestion analysis and in-house software, including Replicity Traffic Studio and Replicity Argus."
-      },
-      {
-        "title": "Junction design & road safety",
-        "body": "Geometric design, signal timing and IRC:SP:88 road safety audits, with options tested in simulation first."
-      }
-    ],
+    "intro": "Replicity is a traffic simulation and transport modelling company in Chhatrapati Sambhajinagar. We take on corridor, junction and city-network studies in India and abroad.",
     "rolesEyebrow": "Open roles",
     "rolesHeading": "Current openings.",
-    "noJobsText": "There are no open roles at the moment. You can still send us your CV below and we will keep it in view for future positions.",
+    "noJobsText": "There are no open roles at the moment. You can still send a general application and we will keep your CV on file.",
     "formEyebrow": "Apply",
-    "formHeading": "Send your application.",
-    "formIntro": "Tell us which position interests you and attach your CV. Applications go directly to our team.",
+    "formHeading": "Apply for this role.",
+    "formIntro": "Fill in your details and attach your CV. Your application reaches our recruitment team by email, with the job ID in the subject line.",
     "generalLabel": "General application",
     "consent": "By applying, you agree that Replicity may store your details and CV to assess your application.",
     "email": "replicityofficial@gmail.com",
-    "jobs": []
+    "jobs": [
+      {
+        "jobId": "RP01/2026",
+        "title": "Traffic Simulation Engineer",
+        "type": "Full-time",
+        "location": "Chhatrapati Sambhajinagar",
+        "experience": "0 to 3 years",
+        "summary": "Build, calibrate and run traffic simulation models of junctions, corridors and city networks, and prepare the results for client presentations.",
+        "responsibilities": [],
+        "requirements": [
+          "B.Tech or M.Tech in Transportation or Civil Engineering",
+          "Working knowledge of a traffic simulation tool",
+          "Good with Excel and clear technical writing"
+        ],
+        "closes": "",
+        "posted": "2026-12-24",
+        "open": true
+      },
+      {
+        "jobId": "RP02/2026",
+        "title": "Transportation Engineering Intern",
+        "type": "Internship",
+        "location": "Chhatrapati Sambhajinagar",
+        "experience": "Students and recent graduates",
+        "summary": "Support traffic surveys, data processing, model building and drawings. Interns who do well are considered first for full-time roles.",
+        "responsibilities": [],
+        "requirements": [
+          "Final year or recent graduate in Civil, Transportation or Planning",
+          "Excel and one of AutoCAD, QGIS or a simulation tool",
+          "Available for at least three months"
+        ],
+        "closes": "",
+        "posted": "2026-12-24",
+        "open": true
+      }
+    ],
+    "endpoint": "",
+    "thanks": "Thank you. Your application and CV have been sent to our recruitment team. We reply to shortlisted candidates by email."
   },
   "contact": {
     "eyebrow": "Start a project",
@@ -1072,7 +1288,7 @@ window.RP_CONTENT = {
     "whatsapp": "919960251525",
     "address": "Shop No. 1, Ground Floor, Vimal Shanti Building, Sharda Colony, Paithan Gate, Chhatrapati Sambhajinagar, Maharashtra 431001",
     "mapUrl": "https://maps.google.com/?q=Paithan+Gate+Chhatrapati+Sambhajinagar",
-    "hours": "Mon–Sat, 10:00–19:00 IST",
+    "hours": "Mon to Sat, 10:00 to 19:00 IST",
     "formEndpoint": "",
     "projectTypes": [
       "Junction / corridor",
@@ -1090,9 +1306,9 @@ window.RP_CONTENT = {
   },
   "meeting": {
     "label": "Meet Schedule",
-    "bookingUrl": "https://calendly.com/transdecodex/30min",
+    "bookingUrl": "",
     "heading": "Schedule a meeting",
-    "intro": "Pick how and when to meet. We confirm the slot by email within one working day.",
+    "intro": "Pick how and when to meet. The request reaches us by email and we confirm the slot within one working day.",
     "modes": [
       "Video call (Google Meet)",
       "Phone call",
@@ -1110,22 +1326,86 @@ window.RP_CONTENT = {
     ],
     "days": 10,
     "saturdays": true,
-    "duration": 30
+    "duration": 30,
+    "notifyEmail": "replicityofficial@gmail.com"
   },
   "footer": {
-    "note": "Traffic simulation, transport modelling and mobility analytics for Indian cities.",
+    "note": "Traffic simulation, transport modelling and mobility analytics for cities and highways, in India and abroad.",
     "gstin": "27FWDPK9716H2Z4",
     "udyam": "Udyam-registered MSME",
     "linkedin": "",
     "copyright": "Replicity"
   },
   "advisory": {
-    "eyebrow": "Advisory",
-    "heading": "The advisors who guide our work.",
+    "eyebrow": "Technical advisors & support",
+    "heading": "Experts who support our work.",
     "intro": "",
-    "members": []
+    "members": [
+      {
+        "name": "Prof. Sai Chand",
+        "role": "IIT Delhi",
+        "group": "Technical advisors",
+        "bio": "",
+        "photo": "",
+        "linkedin": ""
+      },
+      {
+        "name": "Prof. Rahul Goel",
+        "role": "IIT Delhi",
+        "group": "Technical advisors",
+        "bio": "",
+        "photo": "",
+        "linkedin": ""
+      },
+      {
+        "name": "Meherab Nazir",
+        "role": "PhD candidate, TRIPC, IIT Delhi",
+        "group": "Technical support",
+        "bio": "",
+        "photo": "",
+        "linkedin": ""
+      },
+      {
+        "name": "Marsha Khan",
+        "role": "PhD candidate, TRIPC, IIT Delhi",
+        "group": "Technical support",
+        "bio": "",
+        "photo": "",
+        "linkedin": ""
+      },
+      {
+        "name": "Parth Parikh",
+        "role": "PhD candidate, TRIPC, IIT Delhi",
+        "group": "Technical support",
+        "bio": "",
+        "photo": "",
+        "linkedin": ""
+      },
+      {
+        "name": "Naveed Pathan",
+        "role": "PhD candidate, TRIPC, IIT Delhi",
+        "group": "Technical support",
+        "bio": "",
+        "photo": "",
+        "linkedin": ""
+      },
+      {
+        "name": "Shivanshu Singh",
+        "role": "Independent consultant, road safety domain expert",
+        "group": "Technical support",
+        "bio": "",
+        "photo": "",
+        "linkedin": ""
+      }
+    ]
   },
   "analytics": {
     "ga4Id": ""
+  },
+  "clients": {
+    "eyebrow": "Our clients",
+    "heading": "Clients we have worked with.",
+    "intro": "",
+    "items": []
   }
 };

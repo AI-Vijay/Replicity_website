@@ -147,10 +147,16 @@
   }
   function dataToBytes(d) { var m = /^data:([^;,]+)?(;base64)?,(.*)$/.exec(d); if (!m) return null; var raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), u = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i); return { bytes: u, mime: m[1] || "" }; }
   function extFor(mime, name) { var e = (String(name || "").match(/\.([a-z0-9]{2,5})$/i) || [])[1]; if (e) return e.toLowerCase(); return { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/svg+xml": "svg", "video/mp4": "mp4", "video/webm": "webm", "application/pdf": "pdf" }[mime] || "bin"; }
+  var PDF_MAX = 5 * 1024 * 1024;
+  function checkPdf(f, stem) { // decided by the file's own content; the result always has the right name and type
+    if (f.size > PDF_MAX) return Promise.reject(new Error("This PDF is " + (f.size / 1048576).toFixed(1) + " MB. The limit is 5 MB."));
+    return f.slice(0, 1024).text().then(function (t) { if (t.indexOf("%PDF-") < 0) throw new Error("“" + f.name + "” is not a PDF. Save the CV as a PDF and choose it again."); return new File([f], stem + ".pdf", { type: "application/pdf" }); });
+  }
+  function freePath(stem, ext, n) { var p = stem + (n > 1 ? "-" + n : "") + "." + ext; return readPath(p).then(function (b) { return b ? freePath(stem, ext, (n || 1) + 1) : p; }); } // never replace another file in the folder
   function fMedia(label, o, k, kind, hint, maxW) {
     maxW = maxW || 1800;
-    var wrap = h("div"), thumb, path = h("input", { type: "text", placeholder: kind === "video" ? "files/media/film.mp4 or https://…" : "files/media/photo.jpg or https://…" });
-    var accept = kind === "video" ? "video/*" : kind === "image" ? "image/*" : "*/*";
+    var wrap = h("div"), thumb, path = h("input", { type: "text", placeholder: kind === "video" ? "files/media/film.mp4 or https://…" : kind === "pdf" ? "files/media/name-cv.pdf or https://…" : "files/media/photo.jpg or https://…" });
+    var accept = kind === "video" ? "video/*" : kind === "image" ? "image/*" : kind === "pdf" ? ".pdf,application/pdf" : "*/*";
     var fi = h("input", { type: "file", accept: accept });
     function show() {
       var v = o[k] || "";
@@ -158,12 +164,17 @@
       var t;
       if (!v) t = h("div", { class: "thumb empty", text: "none" });
       else if (kind === "video" || /\.(mp4|webm|mov)$/i.test(v) || /^data:video/.test(v)) t = h("div", { class: "thumb empty", text: "▶ video" });
+      else if (kind === "pdf") t = h("div", { class: "thumb empty", text: "PDF" });
       else t = h("img", { class: "thumb", src: v, alt: "" });
       if (thumb) thumb.replaceWith(t); thumb = t;
     }
     path.addEventListener("change", function () { if (/^\(new upload/.test(path.value)) return; o[k] = path.value.trim(); show(); changed(); });
     fi.addEventListener("change", function () {
       var f = fi.files[0]; if (!f) return;
+      if (kind === "pdf") checkPdf(f, slug(o.name || "team") + "-cv").then(take).catch(function (e) { status("Not added"); toast(e.message, true); }).then(function () { fi.value = ""; });
+      else take(f);
+    });
+    function take(f) {
       var done = function (val) { o[k] = val; show(); changed(); status("Added " + f.name); };
       if (online) { // live website: upload straight away
         var send = function (blob, ext) { status("Uploading " + f.name + "…"); uploadMedia(slug(f.name.replace(/\.[^.]+$/, "")) + "." + ext, blob).then(done).catch(function (e) { status("Not uploaded"); toast(e.message, true); }); };
@@ -173,13 +184,13 @@
       if (dir) { // folder connected: write straight into files/media
         var stem = "files/media/" + slug(f.name.replace(/\.[^.]+$/, "")), name = stem + "." + extFor(f.type, f.name);
         var go = function (blob) { writePath(name, blob).then(function () { done(name); }).catch(function () { status("Could not write " + name); }); };
-        if (/^image\//.test(f.type) && !/svg/.test(f.type)) shrink(f, maxW, function (d) { var x = dataToBytes(d); name = stem + "." + extFor(x.mime); go(x.bytes); }); else go(f);
+        if (/^image\//.test(f.type) && !/svg/.test(f.type)) shrink(f, maxW, function (d) { var x = dataToBytes(d); name = stem + "." + extFor(x.mime); go(x.bytes); }); else if (kind === "pdf") freePath(stem, "pdf").then(function (p) { name = p; go(f); }); else go(f);
         return;
       }
       if (/^image\//.test(f.type)) return shrink(f, maxW, done);
       if (f.size > 40 * 1024 * 1024) { alert("This file is large. Connect the website folder first (top bar), then choose it again: it will be copied into files/media."); return; }
       var rd = new FileReader(); rd.onload = function () { done(rd.result); }; rd.readAsDataURL(f);
-    });
+    }
     show();
     wrap.appendChild(h("label", { class: "l", text: label }));
     wrap.appendChild(h("div", { class: "media" }, [thumb, h("label", { class: "b fileb" }, ["Choose…", fi]), h("button", { type: "button", class: "mini del", text: "Remove", onclick: function () { o[k] = ""; show(); changed(); } })]));
@@ -243,15 +254,16 @@
     { id: "integrations", t: "Analytics & Google", ic: "∿" },
     { g: "PAGE CONTENT", id: "hero", t: "Hero (top)", sec: "hero" },
     { id: "ticker", t: "Capability ticker", sec: "ticker" },
-    { id: "stats", t: "Numbers", sec: "stats" },
+    { id: "stats", t: "At a glance (numbers)", sec: "stats" },
     { id: "services", t: "Services", sec: "services" },
     { id: "method", t: "Method", sec: "method" },
     { id: "events", t: "Kumbh & events", sec: "events" },
-    { id: "work", t: "Work / projects", sec: "work" },
+    { id: "work", t: "Projects & research", sec: "work" },
     { id: "products", t: "Products", sec: "products" },
-    { id: "sectors", t: "Who we serve", sec: "sectors" },
+    { id: "sectors", t: "Who we work with", sec: "sectors" },
+    { id: "clients", t: "Our clients", sec: "clients" },
     { id: "team", t: "About & team", sec: "team" },
-    { id: "advisory", t: "Advisory", sec: "advisory" },
+    { id: "advisory", t: "Advisors", sec: "advisory" },
     { id: "voices", t: "Client voices", sec: "voices" },
     { id: "faq", t: "FAQ", sec: "faq" },
     { id: "contact", t: "Contact & form", sec: "contact" },
@@ -309,7 +321,7 @@
     m.appendChild(card("Colours", [fColor("Accent colour", th, "accent", "The amber of the logo: #E8962D.")]));
     m.appendChild(card("Background animation", [
       fBool("Live traffic simulation in the background", th, "bgAnimation", "A real microsimulation of a signalised grid runs behind the whole site, like a video."),
-      fRange("Strength below the top section (%)", th, "bgIntensity", 10, 100, "100 = as strong as at the top. 40–60 keeps text easy to read."),
+      fRange("Strength below the top section (%)", th, "bgIntensity", 10, 100, "100 = as strong as at the top. 40 to 60 keeps text easy to read."),
       fMedia("Background video for the top section (optional)", th, "heroVideo", "video", "Plays muted and looped behind the headline, on top of the simulation. Keep it short (under 8 MB)."),
       fBool("Film grain texture", th, "grain", "A very light moving grain, like film.")]));
     m.appendChild(card("Motion", [fBool("Scroll animations", th, "motion", "Words rise in, cards fade up, the Method section scrolls sideways. Visitors who ask their device for reduced motion never see them."),
@@ -318,8 +330,8 @@
   P.seo = function (m) {
     head(m, "Search & sharing", "What Google shows, and the card shown when the link is shared on WhatsApp or LinkedIn.");
     var s = O(DATA, "site");
-    m.appendChild(card("Search engines", [fText("Home page title (55–65 characters)", s, "metaTitle"), fText("Home page description (140–160 characters)", s, "metaDescription", null, 3), fText("Keywords", s, "keywords", "Comma separated.", 3)]));
-    var cr = O(DATA, "careers"); m.appendChild(card("Careers page", [fText("Page title (55–65 characters)", cr, "metaTitle"), fText("Description (140–160 characters)", cr, "metaDescription", null, 3)]));
+    m.appendChild(card("Search engines", [fText("Home page title (55 to 65 characters)", s, "metaTitle"), fText("Home page description (140 to 160 characters)", s, "metaDescription", null, 3), fText("Keywords", s, "keywords", "Comma separated.", 3)]));
+    var cr = O(DATA, "careers"); m.appendChild(card("Careers page", [fText("Page title (55 to 65 characters)", cr, "metaTitle"), fText("Description (140 to 160 characters)", cr, "metaDescription", null, 3)]));
     m.appendChild(card("Your web address", [fText("Domain", s, "domain", "For example replicity.in (without https://). Used for the canonical link, sharing image and sitemap.xml. Without it, no sitemap is written."),
       online && liveHost() && RP.domain(DATA) !== liveHost() ? h("button", { type: "button", class: "b", style: "margin-top:10px", text: "Use " + liveHost(), onclick: function () { s.domain = liveHost(); changed(); render(); } }) : null]));
     m.appendChild(card("Sharing image", [fMedia("Image (1200 × 630)", s, "ogImage", "image")]));
@@ -337,28 +349,43 @@
   P.hero = function (m) {
     head(m, "Hero (top of the page)", "The first screen. Three short lines read best; each word rises in.");
     var o = O(DATA, "hero");
-    m.appendChild(card("Headline", [fText("Small label", o, "eyebrow"), fText("Line 1", o, "line1"), fText("Line 2", o, "line2"), fText("Line 3 (optional)", o, "line3"), fText("Words to colour in the accent colour", o, "highlight", "Copy the exact word(s) from the lines above, e.g. tested."), fText("Paragraph", o, "lead", null, 4)]));
-    m.appendChild(card("Buttons", [h("div", { class: "row" }, [fText("Main button (goes to Contact)", o, "ctaPrimary"), fText("Second button (goes to Method)", o, "ctaSecondary")])]));
-    m.appendChild(card("Live simulation readout", [fBool("Show the live readout panel", o, "hud", "Vehicles, mean speed and queued share, measured from the background simulation every half second."), fText("Caption under the readout", o, "hudCaption", null, 3)]));
+    m.appendChild(card("Headline", [fText("Small label (optional, above the headline)", o, "eyebrow"), fText("Line 1", o, "line1"), fText("Line 2", o, "line2"), fText("Line 3 (optional)", o, "line3"), fText("Words to colour in the accent colour", o, "highlight", "Copy the exact word(s) from the lines above, e.g. tested."), fText("Paragraph", o, "lead", null, 4)]));
+    m.appendChild(card("Buttons", [h("div", { class: "row" }, [fText("Main button (goes to Contact)", o, "ctaPrimary"), fText("Second button (goes to Services)", o, "ctaSecondary")])]));
   };
   P.ticker = function (m) { head(m, "Capability ticker", "The moving strip under the top section. Pauses when the mouse is over it."); m.appendChild(card(null, [fLines("Items", O(DATA, "ticker"), "items")])); };
   P.stats = function (m) {
-    head(m, "Numbers", "Large counters that count up when scrolled into view. Use real, checkable figures.");
+    head(m, "At a glance", "The company in numbers, then the founder's project experience in a dark panel below it. Use real, checkable figures.");
     var o = O(DATA, "stats"); m.appendChild(headCard(o, true));
-    m.appendChild(card("Numbers", [fList(null, A(o, "items"), function (x) { return (x.value || "") + (x.suffix || "") + "  " + (x.label || ""); }, function (b, it, i, up) {
+    var nums = function (k) { return fList(null, A(o, k), function (x) { return (x.value || "") + (x.suffix || "") + "  " + (x.label || ""); }, function (b, it, i, up) {
       b.appendChild(h("div", { class: "row" }, [live(fText("Number", it, "value"), up), live(fText("After the number (e.g. +, %, /30)", it, "suffix"), up)]));
       b.appendChild(live(fText("Label", it, "label"), up)); b.appendChild(fText("Small note", it, "note", null, 2));
-    }, { value: "0", suffix: "", label: "New number", note: "" }, "Add number")]));
+    }, { value: "0", suffix: "", label: "New number", note: "" }, "Add number"); };
+    m.appendChild(card("The company", [fText("Small label above the numbers", o, "groupLabel"), nums("items")]));
+    m.appendChild(card("Founder's project experience", [fText("Small label", o, "founderLabel"), nums("founderItems")], "A dark panel with these numbers beside a map of India showing the cities."));
+    var mp = O(o, "map"), cardOpts = function () { return [["", "(none)"]].concat(A(O(DATA, "work"), "items").filter(function (x) { return x && x.title; }).map(function (x) { return [x.title, x.title]; })); };
+    var coords = function (b, it) { b.appendChild(h("div", { class: "row" }, [fNum("Latitude", it, "lat", "e.g. 23.2599", -90, 90, "any"), fNum("Longitude", it, "lng", "e.g. 77.4126", -180, 180, "any")])); b.appendChild(fSelect("Name on the map", it, "side", [["right", "Right of the dot"], ["left", "Left of the dot"], ["top", "Above the dot"], ["bottom", "Below the dot"]], "Move a name if it overlaps a nearby city.")); };
+    m.appendChild(card("Project map", [
+      fList("Cities", A(mp, "cities"), function (x) { return x.name; }, function (b, it, i, up) { b.appendChild(live(fText("City or site", it, "name"), up)); b.appendChild(fText("Small note under the name (optional)", it, "note", "e.g. Sagar, Madhya Pradesh. Shown when visitors open the city.")); coords(b, it); }, { name: "New city", note: "", lat: "", lng: "", side: "right" }, "Add city"),
+      fList("Projects", A(mp, "projects"), function (x) { return (x.status === "ongoing" ? "Ongoing  ·  " : "Completed  ·  ") + (x.city ? x.city + "  ·  " : "") + (x.title || ""); }, function (b, it, i, up) {
+        b.appendChild(live(fText("Project", it, "title", null, 2), up));
+        b.appendChild(h("div", { class: "row" }, [live(fText("City (spelled as in Cities)", it, "city"), up), fSelect("Status", it, "status", [["ongoing", "Ongoing"], ["completed", "Completed"]])]));
+        b.appendChild(fSelect("Opens this project card when clicked", it, "card", cardOpts(), "Optional. When visitors open the city, this project links to its card in Projects."));
+      }, { title: "New project", city: "", status: "ongoing", card: "" }, "Add project"),
+      h("div", { class: "row" }, [fText("Word for ongoing", mp, "ongoingLabel"), fText("Word for completed", mp, "completedLabel")]),
+      h("div", { class: "row" }, [fText("Hint (computer)", mp, "hint"), fText("Hint (phone)", mp, "hintTouch")]),
+      (function () { var b = h("div"), bs = O(mp, "base"); b.appendChild(h("label", { class: "l", text: "Base (the diamond the arcs start from)" })); b.appendChild(h("div", { class: "row" }, [fText("Place", bs, "name"), fText("Small label", bs, "label")])); b.appendChild(fBool("Show the base's name on the map", bs, "showName", "Off: only the diamond and its lines are shown; the legend explains it.")); coords(b, bs); return b; })()
+    ], "Cities are placed by latitude and longitude on a map of India (with all of Jammu & Kashmir and Ladakh, as India shows it). To get coordinates, right-click the place in Google Maps and click the numbers to copy them. Pins grow with the number of projects; pointing at or tapping a city lists its projects beside the map."));
   };
   P.services = function (m) {
-    head(m, "Services", "Each service is a row that opens. On desktop the animated drawing on the left changes as visitors scroll.");
+    head(m, "Services", "Each service is a row that opens, listed under its group. On desktop the animated drawing on the left changes as visitors scroll.");
     var o = O(DATA, "services"); m.appendChild(headCard(o, true));
     m.appendChild(card("Services", [fList(null, A(o, "items"), function (x) { return (x.code ? x.code + "  " : "") + (x.title || ""); }, function (b, it, i, up) {
       b.appendChild(h("div", { class: "row" }, [fText("Number", it, "code"), fText("Tag (short, capitals)", it, "tag")]));
+      b.appendChild(fText("Group", it, "group", "A heading is shown above the first service of each group, e.g. Simulation & modelling. Keep services of one group together."));
       b.appendChild(live(fText("Title", it, "title"), up));
       b.appendChild(fSelect("Drawing", it, "icon", ICONS));
       b.appendChild(fText("One-line summary", it, "short", null, 2)); b.appendChild(fText("Full description", it, "detail", null, 5)); b.appendChild(fLines("Key points", it, "bullets"));
-    }, { code: "10", icon: "micro", tag: "NEW", title: "New service", short: "", detail: "", bullets: [] }, "Add service")]));
+    }, { code: "12", group: "", icon: "micro", tag: "NEW", title: "New service", short: "", detail: "", bullets: [] }, "Add service")]));
   };
   P.method = function (m) {
     head(m, "Method", "Steps of your process. On desktop they slide sideways as visitors scroll.");
@@ -368,7 +395,7 @@
     }, { title: "New step", body: "", metric: "" }, "Add step")]));
   };
   P.lab = function (m) {
-    head(m, "Flow lab", "The interactive speed–density–flow demonstration with a live ring-road simulation.");
+    head(m, "Flow lab", "The interactive speed, density and flow demonstration with a live ring-road simulation.");
     var o = O(DATA, "lab"); m.appendChild(headCard(o, true));
     m.appendChild(card("Model settings", [h("div", { class: "row" }, [fNum("Free-flow speed vf (km/h)", o, "vf", null, 20, 120), fNum("Jam density kj (veh/km)", o, "kj", null, 60, 220)]), fText("Note under the chart", o, "note", null, 2)]));
   };
@@ -383,64 +410,99 @@
     }, { title: "New capability", body: "" }, "Add capability")]));
     m.appendChild(card("Crowd model", [fText("Caption under the crowd model", o, "demoCaption", null, 2)]));
   };
+  /* a list of photos (plain file paths) */
+  function fPhotos(label, o, k, hint) {
+    var box = h("div");
+    function draw() {
+      box.innerHTML = ""; var list = A(o, k);
+      box.appendChild(h("label", { class: "l", text: label + " (" + list.length + ")" }));
+      list.forEach(function (p, i) {
+        var px = {}; Object.defineProperty(px, "v", { get: function () { return list[i]; }, set: function (v) { list[i] = v; } });
+        box.appendChild(h("div", { class: "item" }, [h("div", { class: "ibody" }, [fMedia("Photo " + (i + 1), px, "v", "image"),
+          h("div", { class: "tb-row" }, [h("button", { type: "button", class: "mini", text: "↑", title: "Move up", onclick: function () { if (i) { list.splice(i - 1, 0, list.splice(i, 1)[0]); draw(); changed(); } } }),
+            h("button", { type: "button", class: "mini del", text: "Delete photo", onclick: function () { list.splice(i, 1); draw(); changed(); } })])])]));
+      });
+      box.appendChild(h("button", { type: "button", class: "b add", text: "+ Add photo", onclick: function () { list.push(""); draw(); changed(); } }));
+      if (hint) box.appendChild(h("p", { class: "hint", text: hint }));
+    }
+    draw(); return box;
+  }
   P.work = function (m) {
-    head(m, "Work / projects", "Case studies. Without a photo, a drawn network map is shown. Check that each client has agreed before naming them.");
+    head(m, "Projects", "The founder's project experience, each study with its own video and photos. Check that each client has agreed before naming them.");
     var o = O(DATA, "work"); m.appendChild(headCard(o, true));
     m.appendChild(card("Projects", [fList(null, A(o, "items"), function (x) { return (x.title || "") + (x.place ? "  ·  " + x.place : ""); }, function (b, it, i, up) {
       b.appendChild(live(fText("Title", it, "title"), up));
       b.appendChild(h("div", { class: "row" }, [live(fText("Place", it, "place"), up), fText("Year", it, "year")]));
       b.appendChild(fText("Badge on the picture (model type)", it, "kind"));
-      b.appendChild(fText("Summary", it, "summary", null, 5)); b.appendChild(fLines("Key figures (one per line)", it, "metrics"));
-      b.appendChild(fMedia("Photo or model screenshot (optional)", it, "image", "image"));
-    }, { title: "New project", place: "", year: "", kind: "", summary: "", metrics: [], image: "" }, "Add project")]));
+      b.appendChild(fText("Summary (blank line = new paragraph)", it, "summary", null, 5)); b.appendChild(fLines("Key figures (one per line)", it, "metrics"));
+      b.appendChild(fMedia("Video (MP4, under 25 MB)", it, "video", "video", "Keep each video under 25 MB so it can be hosted with the website. Narrated videos open in a player with sound."));
+      b.appendChild(h("div", { class: "row" }, [fText("Text on the play button", it, "videoLabel"), fText("Length shown (e.g. 3:46)", it, "duration")]));
+      b.appendChild(fBool("Play silently in a loop on the card", it, "loop", "For short footage without sound, such as drone clips. Off: a play button opens the video with sound."));
+      b.appendChild(fMedia("Cover picture", it, "poster", "image", "Shown before the video plays, or on its own when there is no video. Without any picture the card shows text only."));
+      b.appendChild(fPhotos("Photos from the study", it, "photos", "Small thumbnails under the text. Visitors click one to see it full size."));
+    }, { title: "New project", place: "", year: "", kind: "", summary: "", metrics: [], video: "", poster: "", videoLabel: "Watch the video", duration: "", loop: false, photos: [], image: "" }, "Add project")]));
+    m.appendChild(card("Research", [fText("Heading", o, "researchHeading"), fText("Note", o, "researchIntro", null, 2), fList(null, A(o, "research"), function (x) { return x.title; }, function (b, it, i, up) {
+      b.appendChild(live(fText("Title", it, "title"), up)); b.appendChild(h("div", { class: "row" }, [fText("Place", it, "place"), fText("Year", it, "year")])); b.appendChild(fText("Summary", it, "summary", null, 3));
+    }, { title: "New research project", place: "", year: "", summary: "" }, "Add research project")], "Research projects, listed compactly below the project cards."));
   };
   P.products = function (m) {
     head(m, "Products", "Your own software. Without a screenshot, an animated drawing is shown.");
     var o = O(DATA, "products"); m.appendChild(headCard(o, true));
     m.appendChild(card("Products", [fList(null, A(o, "items"), function (x) { return x.name; }, function (b, it, i, up) {
-      b.appendChild(live(fText("Name", it, "name"), up)); b.appendChild(h("div", { class: "row" }, [fText("Kind", it, "kind"), fText("Status (green dot)", it, "status")]));
+      b.appendChild(live(fText("Name", it, "name"), up)); b.appendChild(h("div", { class: "row" }, [fText("Kind", it, "kind"), fText("Status (green dot), e.g. In development", it, "status")]));
       b.appendChild(fText("Description", it, "body", null, 4)); b.appendChild(fLines("Key points", it, "bullets"));
       b.appendChild(fMedia("Screenshot (optional)", it, "image", "image")); b.appendChild(fText("Link (optional)", it, "link", "Empty = “Request access” goes to the contact form."));
     }, { name: "New product", kind: "", status: "", body: "", bullets: [], image: "", link: "" }, "Add product")]));
   };
   P.sectors = function (m) {
-    head(m, "Who we serve", "Client types, shown as a large list.");
+    head(m, "Who we work with", "Agencies and departments, shown as a large list. Name real agency types, e.g. NHAI, state PWD.");
     var o = O(DATA, "sectors"); m.appendChild(headCard(o));
     m.appendChild(card("Client types", [fList(null, A(o, "items"), function (x) { return x.title; }, function (b, it, i, up) { b.appendChild(live(fText("Title", it, "title"), up)); b.appendChild(fText("Text", it, "body", null, 2)); }, { title: "New client type", body: "" }, "Add")]));
   };
   P.team = function (m) {
-    head(m, "Team", "Manage the four team profiles, portraits and IIT Delhi advisory-support line.");
+    head(m, "Team", "Manage the team profiles, portraits, CVs and the advisory-support line.");
     var o = O(DATA, "team"); m.appendChild(headCard(o, true, "Company story (blank line = new paragraph)"));
     m.appendChild(card("People", [fList(null, A(o, "members"), function (x) { return (x.name || "") + (x.role ? "  ·  " + x.role : ""); }, function (b, it, i, up) {
       b.appendChild(live(fText("Name", it, "name"), up)); b.appendChild(h("div", { class: "row" }, [live(fText("Role", it, "role"), up), fText("Credential", it, "credential")]));
       b.appendChild(fText("Short bio", it, "bio", null, 4)); b.appendChild(fMedia("Photo (square works best)", it, "photo", "image", null, 640)); b.appendChild(fText("LinkedIn link (optional)", it, "linkedin"));
-    }, { name: "New person", role: "", credential: "", bio: "", photo: "", linkedin: "" }, "Add person")]));
+      b.appendChild(fMedia("CV (PDF, optional)", it, "cv", "pdf", "Up to 5 MB. Shown as “View CV” on this person's card. Anyone visiting the website can open this file. Leave out private details such as a home address or ID numbers."));
+    }, { name: "New person", role: "", credential: "", bio: "", photo: "", linkedin: "", cv: "" }, "Add person")]));
     m.appendChild(card("Team section footer", [fText("Technical & advisory support line", o, "supportTitle"), fText("Specialties line", o, "supportText")]));
     m.appendChild(card("Brand film", [fBool("Show the “watch the film” button", o, "film"), fMedia("Video file", o, "filmSrc", "video"), fText("Button text", o, "filmLabel")]));
   };
   P.advisory = function (m) {
-    head(m, "Advisory", "Advisor profiles, shown in the same style as the team. Drag ⋮⋮ or use the arrows to reorder.");
+    head(m, "Advisors", "Technical advisors and support, shown below the team in compact cards, under their group. Add a photo, bio or LinkedIn link to any person and the card grows to show it. Drag ⋮⋮ or use the arrows to reorder.");
     var o = O(DATA, "advisory"); if (!A(o, "members").length) m.appendChild(h("div", { class: "callout", text: "This section and its menu link appear on the website as soon as the first advisor is added." }));
     m.appendChild(headCard(o, true));
-    m.appendChild(card("Advisors", [fList(null, A(o, "members"), function (x) { return (x.name || "") + (x.role ? "  ·  " + x.role : ""); }, function (b, it, i, up) {
-      b.appendChild(live(fText("Full name", it, "name"), up)); b.appendChild(live(fText("Designation / professional title", it, "role"), up));
+    m.appendChild(card("Advisors", [fList(null, A(o, "members"), function (x) { return (x.name || "") + (x.group ? "  ·  " + x.group : ""); }, function (b, it, i, up) {
+      b.appendChild(live(fText("Full name", it, "name"), up)); b.appendChild(live(fText("Designation / affiliation", it, "role"), up));
+      b.appendChild(fText("Group", it, "group", "People with the same group are shown together under it, e.g. Technical advisors or Technical support."));
       b.appendChild(fText("Short professional bio", it, "bio", null, 4)); b.appendChild(fMedia("Photo (square works best)", it, "photo", "image", "Without a photo, the initials are shown.", 640)); b.appendChild(fText("LinkedIn link (optional)", it, "linkedin", "Full address, starting with https://"));
-    }, { name: "New advisor", role: "", bio: "", photo: "", linkedin: "" }, "Add advisor")]));
+    }, { name: "New advisor", role: "", group: "Technical support", bio: "", photo: "", linkedin: "" }, "Add advisor")]));
   };
   P.careers = function (m) {
-    head(m, "Careers page & roles", "The page careers.html, linked from the menu and the footer. The preview shows it on the right.");
+    head(m, "Careers page & roles", "The page careers.html lists the open roles. Each role's Apply button opens its own application form, and every application is emailed to you with the CV attached.");
     var o = O(DATA, "careers"), day = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
     m.appendChild(card(null, [fBool("Show the Careers page", o, "show", "Off: the menu and footer links disappear and search engines are told to ignore the page.")]));
-    m.appendChild(card("Open roles", [fList(null, A(o, "jobs"), function (x) { return (x.title || "") + (x.open === false ? "  ·  closed" : x.closes && x.closes < day ? "  ·  closing date passed" : "") + (x.location ? "  ·  " + x.location : ""); }, function (b, it, i, up) {
-      b.appendChild(fBool("Open for applications", it, "open", "Off keeps the role here but hides it from the website.")); b.appendChild(live(fText("Job title", it, "title"), up));
+    m.appendChild(card("Open roles", [fList(null, A(o, "jobs"), function (x) { return (x.jobId ? x.jobId + "  " : "") + (x.title || "") + (x.open === false ? "  ·  closed" : x.closes && x.closes < day ? "  ·  closing date passed" : "") + (x.location ? "  ·  " + x.location : ""); }, function (b, it, i, up) {
+      b.appendChild(fBool("Open for applications", it, "open", "Off keeps the role here but hides it from the website."));
+      b.appendChild(h("div", { class: "row" }, [live(fText("Job ID", it, "jobId", "e.g. RP03/2026. Shown on the role and in the email subject."), up), live(fText("Position / job title", it, "title"), up)]));
       b.appendChild(h("div", { class: "row" }, [fSelect("Type", it, "type", [["Full-time", "Full-time"], ["Part-time", "Part-time"], ["Internship", "Internship"], ["Contract", "Contract"]]), live(fText("Location", it, "location"), up)]));
-      b.appendChild(h("div", { class: "row" }, [fText("Experience (optional)", it, "experience", "For example 2–4 years"), fDate("Closing date (optional)", it, "closes", "The role disappears after this day.")]));
-      b.appendChild(fText("Summary", it, "summary", "Needed for the role to appear in Google job search.", 4)); b.appendChild(fLines("What you will do", it, "responsibilities")); b.appendChild(fLines("What we look for", it, "requirements")); b.appendChild(fDate("Posted on", it, "posted"));
-    }, { title: "New role", type: "Full-time", location: "Chhatrapati Sambhajinagar", experience: "", closes: "", summary: "", responsibilities: [], requirements: [], posted: day, open: true }, "Add job role"), fText("Text when no role is open", o, "noJobsText", null, 3)]));
+      b.appendChild(h("div", { class: "row" }, [fText("Experience (optional)", it, "experience", "For example 2 to 4 years"), fDate("Apply by (optional)", it, "closes", "The role disappears after this day.")]));
+      b.appendChild(fText("Job description", it, "summary", "Needed for the role to appear in Google job search.", 4)); b.appendChild(fLines("Responsibilities (optional)", it, "responsibilities")); b.appendChild(fLines("Eligibility and requirements", it, "requirements")); b.appendChild(fDate("Posted on", it, "posted"));
+    }, { jobId: "", title: "New role", type: "Full-time", location: "Chhatrapati Sambhajinagar", experience: "", closes: "", summary: "", responsibilities: [], requirements: [], posted: day, open: true }, "Add job role"), fText("Text when no role is open", o, "noJobsText", null, 3)]));
     m.appendChild(card("Top of the page", [fText("Small label", o, "eyebrow"), fText("Headline", o, "heading", null, 2), fText("Introduction", o, "intro", null, 4), fText("Menu label", o, "label")]));
-    m.appendChild(card("What people work on", [fText("Heading", o, "aboutHeading"), fList(null, A(o, "points"), function (x) { return x.title; }, function (b, it, i, up) { b.appendChild(live(fText("Title", it, "title"), up)); b.appendChild(fText("Text", it, "body", null, 3)); }, { title: "New area", body: "" }, "Add area")]));
-    m.appendChild(card("Headings and form", [h("div", { class: "row" }, [fText("Roles heading", o, "rolesHeading"), fText("Form heading", o, "formHeading")]), fText("Form introduction", o, "formIntro", null, 2), fText("Option for people without a specific role", o, "generalLabel"), fText("Consent line above the button", o, "consent", null, 2), fText("Email shown if sending fails", o, "email")]));
+    m.appendChild(card("Where applications are sent", [
+      fText("Recruitment email", o, "email", "Every application arrives here, with all the details and the CV attached."),
+      fText("Custom form address (optional)", o, "endpoint", "Leave empty to use FormSubmit with the email above. Fill it in only to use another service that accepts file uploads."),
+      h("div", { class: "callout" }, [h("b", { text: "One-time setup. " }), "The first application sent from the live website makes FormSubmit email the recruitment address an activation link. Open that email and click Activate once; from then on every application arrives directly. Keep an eye on the spam folder the first time."])
+    ]));
+    var j0 = openJobs()[0] || { jobId: "RP01/2026", title: "Traffic Simulation Engineer" };
+    m.appendChild(card("What you receive", [h("p", { style: "margin:0 0 8px", text: "Subject: Job Application " + (j0.jobId ? j0.jobId + " " : "") + j0.title + " | applicant name" }),
+      h("p", { class: "hint", style: "margin:0", text: "The email lists the position, job ID, name, email, contact number, qualification, institute, experience, current city, earliest joining date, portfolio or LinkedIn, skills and note, with the CV (PDF or Word, up to 5 MB) attached. Reply to the email to answer the applicant directly." })]));
+    m.appendChild(card("Headings and form", [h("div", { class: "row" }, [fText("Roles heading", o, "rolesHeading"), fText("Form heading", o, "formHeading")]), fText("Form introduction", o, "formIntro", null, 2), fText("Option for people without a specific role", o, "generalLabel"), fText("Consent line above the button", o, "consent", null, 2), fText("Thank-you message after sending", o, "thanks", null, 2)]));
   };
+  function openJobs() { var d = new Date(Date.now() + 19800000).toISOString().slice(0, 10); return A(O(DATA, "careers"), "jobs").filter(function (j) { return j && j.title && j.open !== false && (!j.closes || j.closes >= d); }); }
   var appF = { position: "", status: "", from: "", to: "", page: 1 }, appOpen = 0;
   P.applications = function (m) {
     head(m, "Applications", "CVs and details sent through the Careers page. Only signed-in administrators can see them.");
@@ -476,6 +538,15 @@
     }
     load();
   };
+  P.clients = function (m) {
+    head(m, "Our clients", "A wall of client logos and names. Add the logos, then switch the section on (left). It stays off the website while the list is empty.");
+    var o = O(DATA, "clients"); m.appendChild(headCard(o, true));
+    m.appendChild(card("Clients", [fList(null, A(o, "items"), function (x) { return x.name; }, function (b, it, i, up) {
+      b.appendChild(live(fText("Name", it, "name"), up));
+      b.appendChild(fMedia("Logo", it, "logo", "image", "PNG or SVG with a transparent background works best. Logos show in grey and turn to colour when pointed at.", 600));
+      b.appendChild(fText("Website (optional)", it, "link"));
+    }, { name: "New client", logo: "", link: "" }, "Add client")]));
+  };
   P.voices = function (m) {
     head(m, "Client voices", "Testimonials. Switch this section on (left) once you have real quotes with permission.");
     var o = O(DATA, "voices"); m.appendChild(headCard(o));
@@ -496,11 +567,12 @@
       fLines("Project types visitors can tick", o, "projectTypes")]));
   };
   P.meeting = function (m) {
-    head(m, "Meet Schedule", "The “Meet Schedule” button in the header, mobile menu, contact section and footer. Every button opens your Calendly page in a new tab.");
+    head(m, "Meet Schedule", "The “Meet Schedule” button in the header, mobile menu, contact section and footer. With a Calendly link, every button opens your Calendly scheduler over the page.");
     var o = O(DATA, "meeting");
     m.appendChild(card("Button", [fText("Button text", o, "label"),
-      fText("Calendly link", o, "bookingUrl", "For example https://calendly.com/your-name/30min . Create an event at calendly.com, copy its link and paste it here. Bookings arrive in your Calendly and your email. A Google Calendar booking page works too.")]));
-    m.appendChild(card("Request form", [h("p", { class: "hint", style: "margin:0", text: "Used only while the Calendly link above is empty. It arrives by email, or through the form service set in Contact & form." }), fText("Heading", o, "heading"), fText("Short introduction", o, "intro", null, 2),
+      fText("Calendly link", o, "bookingUrl", "For example https://calendly.com/replicity/30min . Calendly emails every booking, with its date and time, to the email address of the Calendly account, so create the account with replicityofficial@gmail.com (or add it under Calendly › Notifications)."),
+      h("div", { class: "callout" }, ["Use Replicity's own Calendly link here. A link from another company's account sends the bookings to that company's inbox."])]));
+    m.appendChild(card("Request form", [h("p", { class: "hint", style: "margin:0", text: "Used only while the Calendly link above is empty. The request, with the chosen day and time, is emailed automatically to the address below (through FormSubmit, which asks for a one-time activation the first time), or sent to the form service set in Contact & form." }), fText("Requests are emailed to", o, "notifyEmail"), fText("Heading", o, "heading"), fText("Short introduction", o, "intro", null, 2),
       fLines("Ways to meet", o, "modes", "One per line, e.g. Video call (Google Meet)."),
       fLines("Time slots (IST, 24-hour)", o, "slots", "One per line, e.g. 10:00"),
       h("div", { class: "row" }, [fNum("Days offered ahead", o, "days", "Working days from tomorrow.", 3, 30), fNum("Meeting length (minutes)", o, "duration", null, 15, 120, 15)]),
@@ -569,7 +641,7 @@
       Object.keys(x).forEach(function (k) {
         var v = x[k];
         if (typeof v === "string" && v.indexOf("data:") === 0) {
-          var d = dataToBytes(v); if (!d) return; var hsh = 0; for (var i = 0; i < Math.min(v.length, 4000); i += 7) hsh = (hsh * 31 + v.charCodeAt(i)) >>> 0;
+          var d = dataToBytes(v); if (!d) return; var hsh = 0; for (var i = 0; i < v.length; i += 7) hsh = (hsh * 31 + v.charCodeAt(i)) >>> 0;
           var name = "files/media/upload-" + hsh.toString(36) + "." + extFor(d.mime); if (!seen[name]) { seen[name] = 1; files.push({ name: name, data: d.bytes }); } x[k] = name;
         } else if (v && typeof v === "object") walk(v);
       });
@@ -678,6 +750,8 @@
       if (d.hero && /· Chhatrapati Sambhajinagar, India$/.test(d.hero.eyebrow || "")) d.hero.eyebrow = O(DEF, "hero").eyebrow;
     }
     if (d.meeting) delete d.meeting.bookingIntro;
+    if (d.hero) { delete d.hero.hud; delete d.hero.hudCaption; } // the live readout was removed in v1.8
+    if (d.careers) { delete d.careers.points; delete d.careers.aboutHeading; }
     d.version = DEF.version; return d;
   }
   function parseContent(text) {
@@ -728,7 +802,7 @@
     var draft = null, old = false;
     try { draft = r[0] ? JSON.parse(r[0].data) : JSON.parse(localStorage.getItem("rp_draft") || "null"); } catch (e) {}
     // a draft from an earlier website version would bring back the old texts: set it aside instead of loading it
-    if (draft && (draft.version || 1) < 2) { old = true; idbSet("draft-before-v" + DEF.version, r[0] || { data: JSON.stringify(draft) }).catch(function () {}); draft = null; try { localStorage.removeItem("rp_draft"); } catch (e) {} idbDel("draft"); }
+    if (draft && (draft.version || 1) < DEF.version) { old = true; idbSet("draft-before-v" + DEF.version, r[0] || { data: JSON.stringify(draft) }).catch(function () {}); draft = null; try { localStorage.removeItem("rp_draft"); } catch (e) {} idbDel("draft"); }
     if (draft) baseRev = (r[0] && r[0].rev) || (/^https?:$/.test(location.protocol) ? "draft" : null);
     DATA = normalise(draft || clone(DEF)); lastSnap = JSON.stringify(DATA);
     if (r[1]) { r[1].queryPermission({ mode: "readwrite" }).then(function (p) { setFolder(r[1]); if (p !== "granted") D.getElementById("folderChip").textContent = "Website folder: " + r[1].name + " (click Save to reconnect)"; }).catch(function () {}); }

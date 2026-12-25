@@ -23,7 +23,7 @@
     var b = obj(brand), n = String(b.name || "Replicity").toUpperCase();
     if (b.logo) return '<img src="' + esc(b.logo) + '" alt="' + esc(b.name || "Replicity") + '" style="--logo-h:' + (Number(b.logoHeight) || 30) + 'px">';
     var k = n.lastIndexOf("I"), name = k < 0 ? esc(n) : esc(n.slice(0, k)) + '<span class="i">I</span>' + esc(n.slice(k + 1));
-    return '<span class="wm"><span>' + name + "</span>" + (b.tagline ? "<small>" + esc(b.tagline) + "</small>" : "") + "</span>";
+    return '<span class="wm"><span>' + name + "</span>" + (b.tagline && b.showTagline === true ? "<small>" + esc(b.tagline) + "</small>" : "") + "</span>";
   }
   function secOn(C, id) { var s = arr(C.sections).filter(function (x) { return x.id === id; })[0]; return !s || s.show !== false; }
   function eyebrow(t, n) { return t ? '<p class="eyebrow rv">' + (n ? "<b>" + esc(n) + "</b>" : "") + esc(t) + "</p>" : ""; }
@@ -37,13 +37,16 @@
   function careersOn(C) { return !!C.careers && C.careers.show !== false; }
   function openJobs(C) { var t = today(); return arr(obj(C.careers).jobs).filter(function (j) { return j && j.title && j.open !== false && (!j.closes || j.closes >= t); }); }
   /* sections that would be empty are left out of the page and the menu */
-  function hasContent(C, id) { return id === "advisory" ? arr(obj(C.advisory).members).length > 0 : id === "voices" ? arr(obj(C.voices).items).length > 0 : true; }
+  function hasContent(C, id) { return id === "advisory" ? arr(obj(C.advisory).members).length > 0 : id === "voices" ? arr(obj(C.voices).items).length > 0 : id === "clients" ? clientList(C).length > 0 : true; }
+  function clientList(C) { return arr(obj(C.clients).items).filter(function (x) { return x && (x.name || x.logo); }); }
   function shown(C) { return arr(C.sections).filter(function (s) { return s.show !== false && hasContent(C, s.id); }); }
   function seeded(seed) { var s = seed % 2147483647; if (s <= 0) s += 2147483646; return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
 
   /* ================= icons & art ================= */
   var CAL_ICON = '<svg class="cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14h2M13.5 14h2M8.5 17h2"/></svg>';
-  /* Meet Schedule: every button opens the Calendly (or other booking) link in a new tab; without a link the in-page request form is used */
+  /* Meet Schedule: with a Calendly link every button opens Calendly's scheduler over the page (a new tab if it cannot load);
+     Calendly then emails the booking, with its date and time, to the Calendly account's address.
+     Without a link the in-page request form is used, and the request is emailed to meeting.notifyEmail. */
   function bookingUrl(C) { var u = String(obj(C.meeting).bookingUrl || "").trim(); if (/^(www\.)?calendly\.com\//i.test(u)) u = "https://" + u; return /^https?:\/\//i.test(u) ? u : ""; }
   function meetLink(C, cls, inner) {
     var url = bookingUrl(C);
@@ -87,7 +90,7 @@
         break;
       case "signal":
         var ph = [[40, 120, "rgba(79,209,161,.85)"], [160, 40, A], [200, 90, "rgba(79,209,161,.85)"], [290, 30, A]];
-        ["Φ1  N–S", "Φ2  E–W", "Φ3  ped"].forEach(function (lab, r) {
+        ["Φ1  N-S", "Φ2  E-W", "Φ3  ped"].forEach(function (lab, r) {
           var y = 80 + r * 60; s += '<text x="40" y="' + (y - 10) + '" fill="' + L2 + '" font-family="monospace" font-size="11">' + lab + '</text><rect x="40" y="' + y + '" width="320" height="18" rx="4" fill="rgba(239,91,79,.25)"/>';
           var a = ph[(r * 2) % 4], b = ph[(r * 2 + 1) % 4]; var off = r * 55;
           s += '<rect x="' + (40 + (a[0] - 40 + off) % 300) + '" y="' + y + '" width="' + a[1] + '" height="18" rx="4" fill="' + a[2] + '"/><rect x="' + (40 + (b[0] - 40 + off) % 300) + '" y="' + y + '" width="' + b[1] + '" height="18" rx="4" fill="' + b[2] + '"/>';
@@ -219,13 +222,8 @@
     t += h.lead ? '<p class="lead rv" style="--d:500ms">' + esc(h.lead) + "</p>" : "";
     t += '<div class="hero-cta rv" style="--d:650ms">';
     if (h.ctaPrimary) t += '<a class="btn btn-amber mag" data-cta="hero_primary" href="#s-contact">' + esc(h.ctaPrimary) + ' <span class="arr">→</span></a>';
-    if (h.ctaSecondary) t += '<a class="btn btn-ghost mag" data-cta="hero_secondary" href="#s-method">' + esc(h.ctaSecondary) + "</a>";
+    if (h.ctaSecondary) t += '<a class="btn btn-ghost mag" data-cta="hero_secondary" href="#s-services">' + esc(h.ctaSecondary) + "</a>";
     t += "</div></div>";
-    if (h.hud !== false && th.bgAnimation !== false) {
-      t += '<aside class="hud rv" style="--d:900ms" aria-label="Live simulation readout"><div class="hud-top"><span class="dot"></span><span>LIVE MICROSIMULATION</span><span id="hud-clock">t = 0 s</span></div>' +
-        '<div class="hud-grid"><div><span>VEHICLES</span><b id="hud-n">—</b></div><div><span>MEAN SPEED</span><b><span id="hud-v">—</span><small>km/h</small></b></div><div><span>QUEUED</span><b><span id="hud-q">—</span><small>%</small></b></div><div><span>SIGNALS</span><b id="hud-s">—</b></div></div>' +
-        '<canvas id="hud-spark" width="340" height="34"></canvas>' + (h.hudCaption ? "<p>" + esc(h.hudCaption) + "</p>" : "") + "</aside>";
-    }
     t += '<div class="scroll-cue" aria-hidden="true"><i></i>SCROLL</div></section>';
     return t;
   };
@@ -234,13 +232,71 @@
     var one = it.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("");
     return '<div class="ticker" id="s-ticker" aria-label="Capabilities"><div class="ticker-track" style="--tdur:' + Math.max(30, it.length * 5) + 's">' + one + one + "</div></div>";
   };
-  R_.stats = function (C) {
-    var s = obj(C.stats), grid = arr(s.items).length;
-    return '<section class="sec paper" id="s-stats" data-label="' + esc(s.eyebrow || "Numbers") + '"><div class="wrap"><div class="sec-head">' +
-      '<div>' + eyebrow(s.eyebrow) + '<h2 class="h2 split">' + words(s.heading) + "</h2></div>" + (s.intro ? '<p class="lead rv">' + esc(s.intro) + "</p>" : "") + "</div>" +
-      (!grid ? "" : '<div class="stats-grid">' + arr(s.items).map(function (x, i) {
-        return '<div class="stat rv" style="--d:' + i * 90 + 'ms"><div class="num"><span data-count="' + esc(x.value) + '">' + esc(x.value) + "</span>" + (x.suffix ? "<small>" + esc(x.suffix) + "</small>" : "") + "</div><h3>" + esc(x.label) + "</h3><p>" + esc(x.note) + "</p></div>";
-      }).join("") + "</div>") + "</div></section>";
+  /* At a glance: the company's own numbers, then the founder's project experience: three numbers beside the cities on a map of India */
+  function numHtml(x) {
+    var v = String(x.value == null ? "" : x.value), num = /^[\d.,]+$/.test(v);
+    return '<div class="num' + (num ? "" : " txt") + '"><span' + (num ? ' data-count="' + esc(v) + '"' : "") + ">" + esc(v) + "</span>" + (x.suffix ? "<small>" + esc(x.suffix) + "</small>" : "") + "</div>";
+  }
+  function isOngoing(p) { return p.status === "ongoing"; }
+  /* India as India shows it, with all of Jammu & Kashmir and Ladakh (Natural Earth data via QGIS), equirectangular; b = west, east, south, north */
+  var INDIA = { b: [67.5,98,6,37.6], w: 896, h: 1000, d: "M19 443l2-2-1-6 2-3 14-1 1-11 2 2 2-2 2 2 18 0 4 3 8 0 4-4 9-3 4-1 0 5 6 1 9-6-3-1-1-4 3-4-6-14-5-8 0-9-12 0-5-8 2-19-3-2-7 1-9-5-1-3 2-10 24-28 4 0 4 3 2 6 4 1 12-4 18-4 2-6 7-7 6-12 17-9 8-16 4-12 11-4 6-4-2-6 6-5 7-12 10-5-4-4 3-9-4-8 2-3 8-7 14-4 2-3-10-7-10 0-2-3 2-8-5 3-5-1-12-8-4 0-5-3-1-25-6-15 2-6 5 0 2-6 10-4 2-7-11-4-1-4 2-5-13-3-6-4 1-3-2-1-9 1-8-2 2-4-1-2 1-5 14-9 1-5 10-2 13 1 1-2-6-4 10 3 3-3 15-5 7 4 7-2 5 2 4 7 4-2 7 3 5 7 22 9 3 10 19 7 2 5 17-2 4-5 8-2 6-5 5 1 12-3 3 1 1 3 5 1 2 6 4 2 3-1 3 6 5-4 5 2-5 12-1 7-4 7-5 0-4 4 0 4-6 0 1 7-4 5-14 1-1 1 3 10-3 1 0 7 6 6 8 1-1 7 4 9-5 6-5 0-2 3-4 1-5-3-1-6-10 4 2 9 8 8-2 6 4 6-3 3 2 2 0 4 6-1 1-3 2 0 10 13 5 3 8-1 11 7-1 6 12 3 12 8-4 0-15 14 1 5-5 6 1 3 0 4-4 3-3 8 9 7 4 1 3-3 10 8 8 2 3 8 3-1 14 9 5-1 11 7 8-1 2 7 11 1 5 4 3-4 13 3 0-2 5-1 3-2 5 5 9 1 2 4-1 5 6 1 6 5 4 0 1 3 3 1 9-4 3 2 0 4 4 3 5-3 5 3 3-1 12 6 10-5 2 5 6 2 3-2 5 1 8-3 4 3 2-2 3-10-6-11 2-12 4-9-2-4 15-7 6 4 1 4-3 11 1 4 3 2-4 6 3 1 0 4 7 5 8-1 7 2 1 2 5 1 10-2 6-4 11 4 17 0 4-3 3 2 11-3 4 1 1-4-3-4 3-6-3-5-7 1-2-2-3-4 2-5 10 1 8-4 1 2 7-2 5-3-2-3 2-2 12-8 4-5 6-4 8-1 6-5 10-3 2-3-1-4 10-5 4 5 6 0 8 3 6-4 2 2 1-4 5 1 2-4 10 0 3 3 3-1 0 4-4 1 0 2 5-1 6 9 1 3-5 4 1 5 3-5 4 0 6 8 6-1 6 5-1 4 2 3-1 3-3 0-10 9 0 5 7 12-8-4 0-2-4-3-16 3-23 18-7 3-3 4 0 5 3 9-4 4 0 5-12 11-1 6 4 2 0 4-3 9-9 13-5 15-12-5-7 2-5-4 4 13-2 17-3 4-4-1 1 5-3 6 3 13-1 3-3 0-2 6-1-1-1 2-6-6-3 5-3-22-4-8 0-13-3-11-2 1-1-2-4 3-2-2 0 6-6 7 2 6-6 5-6-10-1 6-1-1-2-8-3-8 2-10 3-3 1-3 7 0 1-3 3 2 0-3 4 2 1-5 6-2 3-16 5 2 3-1 0-2-13-8-12 2-12-3-25 2-16-4-1-17 1-3-5-10-4 8-6-1-6-5-2-7-3-2-1 2 3 5-10-1 1-2-2-3-8-6-1 3 4 2 1 3-2 0-3 4-5 3-2 10 5 1 8 9 7 0 2 5 4 2-2 3-14 0-3 10-6-2-3 9 3 5 10 5 6 0 2 1-2 5 1 7-4 2-1 7 5 5 2 0-2 7 7 2-3 7 3 4 0 9 4 12-1 8-1 1 2 9-6-2 1 5-2-1-1-2-2 2-2-10-4 10-1 0 0-8-1 6-2 0-1-3-3 5-3-5-1 2-2 0 0-8 5-6-1-3-10 14-22 7-8 11 3 13 3 2-8 6-1 3 2 0-1 3-8 4-2 6-24 9-22 16-22 29-15 8-11 14-25 15-4 6 2 3 1-4 1 2-2 10-16 8-11-2-4 2-3 11-6 8-2-2-2 3-1-6-3 0-11 6-6 12-1 7 1 12 3 5-2 13 6 26-3 21-11 20-3 14 3 14 0 27-13-1-3 2-2 3 1 4-9 12-2 6 4 5 9 0 3 5-5-3-8-1-18 6-6 7 1 3-5 13-14 9-8-1-10-9-12-16-7-19-2-15-10-25-5-19-4-4-3-7-9-10-11-25-4-26-10-27-1-1-2-6-4-2-2-6-4-3 2-3-2-5-3-3 2 0-3-3-5-12-4-5-4-15-1-18-5-20-6-16 1-2 4 1-3-1-3-5-1-11 5 0-3-3 2-5-1-1-4 6-1-1 1-6-2-12 2-1-3 0-2-10 9-29-3-2 0-4-2-3 2 0-1-2-3 1 0-3-3 2 3-3-3-2-1-4 1-3 9-6-11 0 2-8-2 0-1-2 2-6 5 0 2-2-7-1-3 1-3-2-2 7-6 4 2 4-5 0 1 2 4-1 4 5-6 10 0 4-28 14-12 1-20-13-7-10-18-17-8-10 4-6 0 3 4 0-1 2 2 2 7-2 1-4 3 3 4-4 1 2 6-3 6-1 6-12-4-1-13 4-3 3-15-3-16-10-3-4 1-2-5-3 0-6 5-4-5 1-3 4-5 0zM768 968l1-5 5-2 2 7 0 6-3 2-1-5-4-3zM768 960l-1-3 3-3 0 4-2 2zM766 939l-4-7 2-2 2 9zM758 939l3-3 1 5-2-1-2-1zM752 930l0-5 2 5-2 0zM735 815l2-3 1 1 2-10 3 1-2-5 0-14 3-6 1-11 5-8 1 5-1 3 1 2-1 7-3 0 1 2-2 2 2 2 1 11-2 3-2 0 2 3-1 4-4 7 1 2-4 17-2 0 1-4 2 0-5-11zM748 810l2-1 1 4-3-3zM741 901l1-4 2 3-3 1zM731 849l3-4 2 2 1 5-2 5-4 0 0-8z", dots: "767,921 765,937 151,856 180,871 163,928 138,847 787,765 750,758 155,835 727,824 162,826 774,802 752,805 740,782" };
+  function geoMap(m, C) {
+    var fin = function (v) { return v !== "" && v != null && isFinite(+v); };
+    var cities = arr(m.cities).filter(function (c) { return c && c.name && fin(c.lat) && fin(c.lng); });
+    if (!cities.length) return null;
+    var base = obj(m.base); base = base.name && fin(base.lat) && fin(base.lng) ? base : null;
+    var byName = {}, cards = {}, projects = arr(m.projects).filter(function (p) { return p && p.title; });
+    cities.forEach(function (c) { c = { k: slug(c.name), c: c, p: [] }; byName[String(c.c.name).trim().toLowerCase()] = c; });
+    projects.forEach(function (p) { var c = byName[String(p.city || "").trim().toLowerCase()]; if (c) c.p.push(p); });
+    arr(obj(C.work).items).forEach(function (x) { if (x && x.title) cards[x.title] = "case-" + slug(x.title); });
+    var b = INDIA.b, VW = INDIA.w, VH = INDIA.h, g, ticks = "";
+    var X = function (v) { return (v - b[0]) / (b[1] - b[0]) * VW; }, Y = function (v) { return (b[3] - v) / (b[3] - b[2]) * VH; };
+    var pc = function (v, all) { return (v / all * 100).toFixed(2) + "%"; }, at = function (p) { return "left:" + pc(X(+p.lng), VW) + ";top:" + pc(Y(+p.lat), VH); };
+    var list = Object.keys(byName).map(function (n) { return byName[n]; });
+    var cx = 0, cy = 0, r = 0;
+    list.forEach(function (c) { cx += X(+c.c.lng) / list.length; cy += Y(+c.c.lat) / list.length; });
+    list.forEach(function (c) { r = Math.max(r, Math.hypot(X(+c.c.lng) - cx, Y(+c.c.lat) - cy)); });
+    var svg = '<svg class="gm-svg" viewBox="0 0 ' + VW + " " + VH + '" aria-hidden="true" focusable="false"><defs><pattern id="gm-dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r="2.2"/></pattern>' +
+      '<path id="gm-in" d="' + INDIA.d + '"/><clipPath id="gm-clip"><use href="#gm-in"/></clipPath><radialGradient id="gm-heat"><stop offset="0" stop-color="#E8962D" stop-opacity=".42"/><stop offset="1" stop-color="#E8962D" stop-opacity="0"/></radialGradient></defs>';
+    for (g = 70; g < b[1]; g += 5) { svg += '<line class="gm-grid" x1="' + X(g).toFixed(1) + '" y1="0" x2="' + X(g).toFixed(1) + '" y2="' + VH + '"/>'; ticks += '<span class="gm-tick x" style="left:' + pc(X(g), VW) + '">' + g + "°E</span>"; }
+    for (g = 10; g < b[3]; g += 5) { svg += '<line class="gm-grid" x1="0" y1="' + Y(g).toFixed(1) + '" x2="' + VW + '" y2="' + Y(g).toFixed(1) + '"/>'; ticks += '<span class="gm-tick y" style="top:' + pc(Y(g), VH) + '">' + g + "°N</span>"; }
+    svg += '<use class="gm-land" href="#gm-in"/><g clip-path="url(#gm-clip)"><rect class="gm-tex" width="' + VW + '" height="' + VH + '"/>' +
+      (list.length ? '<circle class="gm-heat" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (r + 90).toFixed(1) + '"/>' : "") + '</g><use class="gm-edge" href="#gm-in"/>' +
+      INDIA.dots.split(" ").map(function (p) { p = p.split(","); return '<circle class="gm-isl" cx="' + p[0] + '" cy="' + p[1] + '" r="3.4"/>'; }).join("");
+    if (base) list.forEach(function (c) { // a gentle arc from the base to each city
+      var x1 = X(+base.lng), y1 = Y(+base.lat), x2 = X(+c.c.lng), y2 = Y(+c.c.lat);
+      svg += '<path class="gm-arc" data-c="' + c.k + '" d="M' + x1.toFixed(1) + " " + y1.toFixed(1) + "Q" + ((x1 + x2) / 2 - (y2 - y1) * .2).toFixed(1) + " " + ((y1 + y2) / 2 + (x2 - x1) * .2).toFixed(1) + " " + x2.toFixed(1) + " " + y2.toFixed(1) + '"/>';
+    });
+    svg += "</svg>";
+    var side = function (s) { return { left: " l", top: " t", bottom: " b" }[s] || ""; };
+    var pins = list.map(function (c) {
+      var n = c.p.length, on = c.p.some(isOngoing), done = c.p.some(function (p) { return !isOngoing(p); }), st = on && done ? "both" : on ? "on" : "done";
+      return '<button type="button" class="gm-pin s-' + st + '" data-c="' + c.k + '" style="' + at(c.c) + ";--s:" + (n > 2 ? 16 : n > 1 ? 13 : 10) + 'px" aria-label="' + esc(c.c.name + ": " + n + (n === 1 ? " project" : " projects")) + '"><i></i><span class="gm-lbl' + side(c.c.side) + '"><b>' + esc(c.c.name) + "</b></span></button>";
+    }).join("");
+    if (base) pins += '<span class="gm-base" style="' + at(base) + '"' + (base.showName === false ? ' title="' + esc(base.name) + '"><i></i>' : '><i></i><span class="gm-lbl' + side(base.side) + '"><em>' + esc(base.label || "Base") + "</em><b>" + esc(base.name) + "</b></span>") + "</span>";
+    var legend = '<div class="gm-legend"><span><i class="s-done"></i>' + esc(m.completedLabel || "Completed") + '</span><span><i class="s-on"></i>' + esc(m.ongoingLabel || "Ongoing") + "</span>" + (base ? '<span><i class="s-base"></i>' + esc(base.label || "Base") + "</span>" : "") + "</div>";
+    /* the panel beside the map shows one city's projects at a time */
+    var proj = function (p) {
+      var href = p.card && cards[p.card], inner = '<i class="gm-dot ' + (isOngoing(p) ? "s-on" : "s-done") + '"></i><span>' + esc(p.title) + "<small>" + esc(isOngoing(p) ? m.ongoingLabel || "Ongoing" : m.completedLabel || "Completed") + "</small></span>" + (href ? '<em aria-hidden="true">↗</em>' : "");
+      return "<li>" + (href ? '<a href="#' + href + '">' + inner + "</a>" : "<div>" + inner + "</div>") + "</li>";
+    };
+    var read = '<div class="gm-read" aria-live="polite"><div class="gm-card" data-k=""><p class="gm-hint"><i aria-hidden="true"></i><span class="hf">' + esc(m.hint || "Point at a city on the map to see its projects.") + '</span><span class="ht">' + esc(m.hintTouch || "Tap a city on the map to see its projects.") + "</span></p></div>" +
+      list.map(function (c) { return '<div class="gm-card" data-k="' + c.k + '" hidden><p class="gm-ct"><b>' + esc(c.c.name) + "</b>" + (c.c.note ? "<span>" + esc(c.c.note) + "</span>" : "") + "</p><ul>" + c.p.map(proj).join("") + "</ul></div>"; }).join("") + "</div>";
+    return { map: '<div class="gm-mapcol"><div class="gm-map" style="aspect-ratio:' + VW + " / " + VH + '">' + svg + ticks + pins + legend + "</div></div>", read: read };
+  }  R_.stats = function (C) {
+    var s = obj(C.stats), a = arr(s.items), f = arr(s.founderItems), map = geoMap(obj(s.map), C);
+    var tiles = function (list) {
+      return '<div class="stats-grid">' + list.map(function (x, i) {
+        return '<div class="stat rv" style="--d:' + i * 90 + 'ms">' + numHtml(x) + "<h3>" + esc(x.label) + "</h3>" + (x.note ? "<p>" + esc(x.note) + "</p>" : "") + "</div>";
+      }).join("") + "</div>";
+    };
+    var t = '<section class="sec paper" id="s-stats" data-label="' + esc(s.eyebrow || "At a glance") + '"><div class="wrap"><div class="sec-head">' +
+      '<div>' + eyebrow(s.eyebrow) + '<h2 class="h2 split">' + words(s.heading) + "</h2></div>" + (s.intro ? '<p class="lead rv">' + esc(s.intro) + "</p>" : "") + "</div>";
+    if (a.length) t += '<div class="glance">' + (s.groupLabel ? '<p class="glance-tab rv">' + esc(s.groupLabel) + "</p>" : "") + tiles(a) + "</div>";
+    var tab = s.founderLabel ? '<p class="glance-tab">' + esc(s.founderLabel) + "</p>" : "", note = s.founderIntro ? '<p class="glance-note">' + esc(s.founderIntro) + "</p>" : "";
+    if (map) t += '<div class="glance glance-founder gm rv"><div class="gm-head">' + tab + note + (f.length ? '<div class="gm-nums">' + f.map(function (x) { return '<div class="gm-num">' + numHtml(x) + "<span>" + esc(x.label) + "</span></div>"; }).join("") + "</div>" : "") + "</div>" + map.map + map.read + "</div>";
+    else if (f.length) t += '<div class="glance glance-founder rv">' + tab + note + tiles(f) + "</div>";
+    return t + "</div></section>";
   };
   R_.services = function (C) {
     var s = obj(C.services), it = arr(s.items);
@@ -249,7 +305,8 @@
     it.forEach(function (x, i) { t += '<div class="vis' + (i ? "" : " on") + '" data-i="' + i + '">' + svcArt(x.icon) + "</div>"; });
     t += '<span class="vlabel" id="svc-vlabel">' + esc((it[0] || {}).tag || "") + '</span><span class="vcount" id="svc-vcount">01 / ' + String(it.length).padStart(2, "0") + "</span></div></div>";
     t += '<div class="svc-list">' + it.map(function (x, i) {
-      return '<div class="svc rv" data-i="' + i + '" data-tag="' + esc(x.tag) + '"><button class="svc-btn" type="button" aria-expanded="false"><span class="code">' + esc(x.code || String(i + 1).padStart(2, "0")) + "</span><h3>" + esc(x.title) + '</h3><span style="display:flex;gap:12px;align-items:center">' + (x.tag ? '<span class="tag">' + esc(x.tag) + "</span>" : "") + '<span class="plus"></span></span></button>' +
+      var grp = x.group && (!i || it[i - 1].group !== x.group) ? '<p class="svc-group rv">' + esc(x.group) + "</p>" : "";
+      return grp + '<div class="svc rv" data-i="' + i + '" data-tag="' + esc(x.tag) + '"><button class="svc-btn" type="button" aria-expanded="false"><span class="code">' + esc(x.code || String(i + 1).padStart(2, "0")) + "</span><h3>" + esc(x.title) + '</h3><span style="display:flex;gap:12px;align-items:center">' + (x.tag ? '<span class="tag">' + esc(x.tag) + "</span>" : "") + '<span class="plus"></span></span></button>' +
         '<p class="svc-short">' + esc(x.short) + '</p><div class="svc-body"><div><div class="inner">' + paras(x.detail) + '<div class="chips">' + arr(x.bullets).map(function (b) { return "<span>" + esc(b) + "</span>"; }).join("") + "</div></div></div></div></div>";
     }).join("") + "</div></div></div></section>";
     return t;
@@ -281,21 +338,31 @@
       '</div></div><div class="crowd-box rv"><canvas id="crowd" aria-label="Crowd density simulation"></canvas>' +
       '<div class="crowd-ctl"><div class="seg" role="group" aria-label="Release strategy"><button type="button" class="on" data-mode="staged">Staged release</button><button type="button" data-mode="surge">Uncontrolled surge</button></div>' +
       '<div class="crowd-read"><span>Peak density<b id="cr-d">0.0</b></span><span>Throughput<b id="cr-t">0</b></span><span>On site<b id="cr-n">0</b></span></div></div>' +
-      '<div class="los"><span style="background:#4FD1A1">&lt; 1 p/m²</span><span style="background:#B5D96A">1 – 2</span><span style="background:#E8962D">2 – 3</span><span style="background:#F0743E">3 – 4</span><span style="background:#EF5B4F;color:#fff">&gt; 4 critical</span></div>' +
+      '<div class="los"><span style="background:#4FD1A1">&lt; 1 p/m²</span><span style="background:#B5D96A">1 to 2</span><span style="background:#E8962D">2 to 3</span><span style="background:#F0743E">3 to 4</span><span style="background:#EF5B4F;color:#fff">&gt; 4 critical</span></div>' +
       (e.demoCaption ? '<p class="caption">' + esc(e.demoCaption) + "</p>" : "") + "</div></div>";
     var caps = arr(e.capabilities);
     if (caps.length) t += '<div class="cap-grid">' + caps.map(function (x, i) { return '<div class="cap rv" style="--d:' + (i % 3) * 80 + 'ms"><span class="k">' + String(i + 1).padStart(2, "0") + "</span><h4>" + esc(x.title) + "</h4><p>" + esc(x.body) + "</p></div>"; }).join("") + "</div>";
     return t + "</div></section>";
   };
+  /* Projects: each study shows its own video (a narrated summary opens in the viewer, drone footage loops in place) and photos */
   R_.work = function (C) {
-    var w = obj(C.work);
-    return '<section class="sec paper" id="s-work" data-label="Work"><div class="wrap"><div class="sec-head"><div>' + eyebrow(w.eyebrow, "03 / ") +
+    var w = obj(C.work), res = arr(w.research).filter(function (r) { return r && r.title; });
+    var t = '<section class="sec paper" id="s-work" data-label="Projects"><div class="wrap"><div class="sec-head"><div>' + eyebrow(w.eyebrow, "03 / ") +
       '<h2 class="h2 split">' + words(w.heading) + '</h2></div><p class="lead rv">' + esc(w.intro) + '</p></div><div class="work-list">' +
       arr(w.items).map(function (x, i) {
-        return '<article class="case rv"><div class="case-art">' + (x.image ? '<img src="' + esc(x.image) + '" alt="' + esc(x.title + (x.place ? ", " + x.place : "")) + '" loading="lazy" decoding="async">' : caseArt(i)) + (x.kind ? '<span class="badge">' + esc(x.kind) + "</span>" : "") + "</div>" +
-          '<div class="case-body"><div class="case-meta">' + (x.place ? "<span>" + esc(x.place) + "</span>" : "") + (x.year ? "<span>" + esc(x.year) + "</span>" : "") + "</div><h3>" + esc(x.title) + "</h3>" + paras(x.summary) +
-          '<div class="case-metrics">' + arr(x.metrics).map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("") + "</div></div></article>";
-      }).join("") + "</div></div></section>";
+        var alt = esc(x.title + (x.place ? ", " + x.place : "")), photos = arr(x.photos).filter(Boolean), still = x.poster || x.image || photos[0] || "", art = "";
+        if (x.video && x.loop) art = '<video class="case-loop" muted loop playsinline preload="none"' + (still ? ' poster="' + esc(still) + '"' : "") + ' data-src="' + esc(x.video) + '" aria-label="' + esc(x.videoLabel || x.title) + '"></video>';
+        else if (still) art = '<img src="' + esc(still) + '" alt="' + alt + '" loading="lazy" decoding="async">';
+        if (x.video && !x.loop) art += '<button class="case-play" type="button" data-video="' + esc(x.video) + '" data-cap="' + esc(x.videoLabel || x.title) + '"><i aria-hidden="true"></i><span>' + esc(x.videoLabel || "Watch the video") + (x.duration ? " <em>" + esc(x.duration) + "</em>" : "") + "</span></button>";
+        if (x.video && x.loop && x.videoLabel) art += '<span class="case-cap">' + esc(x.videoLabel) + "</span>";
+        var strip = photos.length ? '<div class="case-photos" role="list" aria-label="Photos from this study">' + photos.map(function (p, k) { return '<button type="button" role="listitem" data-full="' + esc(p) + '" aria-label="Open photo ' + (k + 1) + " of " + photos.length + '"><img src="' + esc(p) + '" alt="" loading="lazy" decoding="async"></button>'; }).join("") + "</div>" : "";
+        return '<article class="case rv' + (art ? "" : " case-noart") + '"' + (x.title ? ' id="case-' + slug(x.title) + '"' : "") + ">" + (art ? '<div class="case-art">' + art + (x.kind ? '<span class="badge">' + esc(x.kind) + "</span>" : "") + "</div>" : "") +
+          '<div class="case-body"><div class="case-meta">' + (x.place ? "<span>" + esc(x.place) + "</span>" : "") + (x.year ? "<span>" + esc(x.year) + "</span>" : "") + (!art && x.kind ? "<span>" + esc(x.kind) + "</span>" : "") + "</div><h3>" + esc(x.title) + "</h3>" + paras(x.summary) +
+          '<div class="case-metrics">' + arr(x.metrics).map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("") + "</div>" + strip + "</div></article>";
+      }).join("") + "</div>";
+    if (res.length) t += '<div class="research"><div class="research-head rv"><h3>' + esc(w.researchHeading || "Research") + "</h3>" + (w.researchIntro ? "<p>" + esc(w.researchIntro) + "</p>" : "") + '</div><div class="research-list">' +
+      res.map(function (r, i) { return '<article class="rv" style="--d:' + i * 80 + 'ms"><div class="case-meta">' + (r.place ? "<span>" + esc(r.place) + "</span>" : "") + (r.year ? "<span>" + esc(r.year) + "</span>" : "") + "</div><h4>" + esc(r.title) + "</h4>" + (r.summary ? "<p>" + esc(r.summary) + "</p>" : "") + "</article>"; }).join("") + "</div></div>";
+    return t + "</div></section>";
   };
   R_.products = function (C) {
     var p = obj(C.products);
@@ -312,13 +379,22 @@
       '<h2 class="h2 split">' + words(s.heading) + '</h2></div></div><div class="sector-list">' +
       arr(s.items).map(function (x, i) { return '<div class="sector rv"><span class="k">' + String(i + 1).padStart(2, "0") + "</span><h3>" + esc(x.title) + "</h3><p>" + esc(x.body) + "</p></div>"; }).join("") + "</div></div></section>";
   };
-  /* one profile card, shared by Team and Advisory */
+  /* Our clients: a wall of logos and names (hidden until the list has entries) */
+  R_.clients = function (C) {
+    var s = obj(C.clients);
+    return '<section class="sec paper" id="s-clients" data-label="' + esc(s.eyebrow || "Our clients") + '"><div class="wrap"><div class="sec-head"><div>' + eyebrow(s.eyebrow) + '<h2 class="h2 split">' + words(s.heading) + "</h2></div>" + (s.intro ? '<p class="lead rv">' + esc(s.intro) + "</p>" : "") + '</div><ul class="clients">' +
+      clientList(C).map(function (x, i) {
+        var inner = (x.logo ? '<img src="' + esc(x.logo) + '" alt="' + esc(x.name || "") + '" loading="lazy" decoding="async">' : "") + (x.name ? "<span" + (x.logo ? ' class="cl-n"' : "") + ">" + esc(x.name) + "</span>" : "");
+        return '<li class="client rv" style="--d:' + (i % 6) * 60 + 'ms">' + (x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + inner + "</a>" : "<div>" + inner + "</div>") + "</li>";
+      }).join("") + "</ul></div></section>";
+  };  /* one profile card, shared by Team and Advisory */
   function person(m, i) {
     return '<article class="team-person rv" style="--d:' + (i % 4) * 90 + 'ms">' +
       (m.photo ? '<img class="team-avatar" src="' + esc(m.photo) + '" alt="' + esc(m.name + (m.role ? ", " + String(m.role).trim() : "")) + '" loading="lazy" decoding="async">' : '<div class="team-avatar team-initials" aria-hidden="true">' + esc(initials(m.name)) + '</div>') +
       '<h3>' + esc(m.name) + '</h3><div class="team-role">' + esc(m.role) + '</div>' +
       (m.bio ? '<div class="team-bio">' + paras(m.bio) + '</div>' : '') +
       (m.linkedin ? '<a class="team-link" href="' + esc(m.linkedin) + '" target="_blank" rel="noopener" aria-label="' + esc(m.name) + ' on LinkedIn">LinkedIn ↗</a>' : '') +
+      (m.cv ? '<a class="team-link" href="' + esc(m.cv) + '" target="_blank" rel="noopener" aria-label="View CV of ' + esc(m.name) + ' (PDF)">View CV ↗</a>' : '') +
       '</article>';
   }
   R_.team = function (C) {
@@ -332,11 +408,20 @@
       (t.film && t.filmSrc ? '<button class="film-btn rv" type="button" id="film-open" data-src="' + esc(t.filmSrc) + '"><i></i>' + esc(t.filmLabel || "Watch the film") + '</button>' : '') +
       '</div></section>';
   };
+  /* Advisors: grouped (e.g. technical advisors, technical support); a card grows with a photo, bio or LinkedIn link once they are added */
+  function advisor(m, i) {
+    return '<article class="adv rv" style="--d:' + (i % 4) * 70 + 'ms">' +
+      (m.photo ? '<img class="adv-photo" src="' + esc(m.photo) + '" alt="' + esc(m.name) + '" loading="lazy" decoding="async">' : '<div class="adv-photo adv-initials" aria-hidden="true">' + esc(initials(String(m.name || "").replace(/^(prof|dr|mr|ms|mrs)\.?\s+/i, ""))) + "</div>") +
+      '<div class="adv-body"><h3>' + esc(m.name) + "</h3>" + (m.role ? '<div class="adv-role">' + esc(m.role) + "</div>" : "") +
+      (m.bio ? '<div class="adv-bio">' + paras(m.bio) + "</div>" : "") +
+      (m.linkedin ? '<a class="team-link" href="' + esc(m.linkedin) + '" target="_blank" rel="noopener" aria-label="' + esc(m.name) + ' on LinkedIn">LinkedIn ↗</a>' : "") + "</div></article>";
+  }
   R_.advisory = function (C) {
-    var a = obj(C.advisory);
-    return '<section class="sec team-section" id="s-advisory" data-label="Advisory"><div class="wrap">' +
+    var a = obj(C.advisory), groups = [], by = {};
+    arr(a.members).filter(function (m) { return m && m.name; }).forEach(function (m) { var g = String(m.group || "").trim(); if (!by[g]) { by[g] = []; groups.push(g); } by[g].push(m); });
+    return '<section class="sec team-section adv-section" id="s-advisory" data-label="Advisors"><div class="wrap">' +
       '<div class="team-heading">' + eyebrow(a.eyebrow) + '<h2 class="h2 split">' + words(a.heading) + '</h2>' + (a.intro ? '<div class="rv">' + paras(a.intro, "lead") + '</div>' : '') + '</div>' +
-      '<div class="team-people">' + arr(a.members).map(person).join('') + '</div></div></section>';
+      groups.map(function (g) { return '<div class="adv-group">' + (g ? '<p class="adv-gtitle rv">' + esc(g) + "</p>" : "") + '<div class="adv-grid">' + by[g].map(advisor).join("") + "</div></div>"; }).join("") + '</div></section>';
   };
   R_.voices = function (C) {
     var v = obj(C.voices);
@@ -381,33 +466,68 @@
     return t;
   };
 
-  /* ================= careers page ================= */
-  var CV_MAX = 5 * 1024 * 1024, CV_EXT = /\.(pdf|docx?)$/i;
+  /* ================= careers page =================
+     careers.html lists the openings. "Apply" opens careers.html?apply=<job id>, a form of its own. It posts straight to
+     FormSubmit (multipart), so the recruitment inbox receives every field and the CV as an attachment; the subject line is
+     "Job Application <job ID> <position> | <name>". A copy goes to the site's own server when there is one. */
+  var CV_MAX = 5 * 1024 * 1024, CV_EXT = /\.(pdf|docx?)$/i, careersView = null;
+  function jobKey(j) { return slug(j.jobId || j.title); }
+  function careersCfg(C) {
+    var c = obj(C.careers), to = String(c.email || obj(C.contact).email || "").trim(), ep = String(c.endpoint || "").trim();
+    return { c: c, to: to, endpoint: ep || (to ? "https://formsubmit.co/" + to : "") };
+  }
+  function jobTags(j) { return [j.jobId ? '<span class="job-id">' + esc(j.jobId) + "</span>" : "", j.type, j.location, j.experience].filter(Boolean).map(function (x) { return /^<span/.test(x) ? x : "<span>" + esc(x) + "</span>"; }).join(""); }
+  function jobReqs(j) {
+    var list = function (h, l) { return arr(l).length ? '<div class="job-req"><h4>' + h + "</h4><ul>" + arr(l).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : ""; };
+    return list("Responsibilities", j.responsibilities) + list("Eligibility and requirements", j.requirements);
+  }
   function careersHTML(C) {
-    var c = obj(C.careers), jobs = openJobs(C), pts = arr(c.points), general = c.generalLabel || "General application";
+    var c = obj(C.careers), jobs = openJobs(C), v = careersView || {};
+    if (v.applied || v.apply) return applyHTML(C, jobs, v);
     var t = '<section class="sec page-hero" id="s-hero" data-label="Careers"><div class="wrap">' + eyebrow(c.eyebrow) + '<h1 class="h2 split">' + words(c.heading) + '</h1><p class="lead rv">' + esc(c.intro) + '</p>' +
-      '<div class="hero-cta rv">' + (jobs.length ? '<a class="btn btn-amber" data-cta="careers_roles" href="#s-roles">See open roles <span class="arr">→</span></a><a class="btn btn-ghost" data-cta="careers_apply" href="#s-apply">Send your CV</a>' : '<a class="btn btn-amber" data-cta="careers_apply" href="#s-apply">Send your CV <span class="arr">→</span></a>') + '</div>';
-    if (pts.length) t += '<div class="cr-about">' + (c.aboutHeading ? '<h2 class="h3 rv">' + esc(c.aboutHeading) + "</h2>" : "") + '<div class="cap-grid cr-points">' + pts.map(function (x, i) { return '<div class="cap rv" style="--d:' + (i % 2) * 80 + 'ms"><span class="k">' + String(i + 1).padStart(2, "0") + "</span><h3>" + esc(x.title) + "</h3><p>" + esc(x.body) + "</p></div>"; }).join("") + "</div></div>";
-    t += "</div></section>";
-    t += '<section class="sec paper" id="s-roles" data-label="Open roles"><div class="wrap"><div class="faq-grid"><div>' + eyebrow(c.rolesEyebrow || "Open roles") + '<h2 class="h2 split">' + words(c.rolesHeading || "Current openings") + '</h2></div>';
-    if (jobs.length) t += '<div class="faq roles rv">' + jobs.map(function (j) {
-      var meta = [j.type, j.location, j.experience].filter(Boolean), list = function (h, l) { return arr(l).length ? "<h4>" + h + "</h4><ul>" + arr(l).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : ""; };
-      return '<details id="job-' + esc(slug(j.title)) + '"><summary><span><h3>' + esc(j.title) + "</h3>" + (meta.length ? '<small class="role-meta">' + meta.map(esc).join(" · ") + "</small>" : "") + '</span><span class="plus"></span></summary><div class="ans">' +
-        paras(j.summary) + list("What you will do", j.responsibilities) + list("What we look for", j.requirements) + (j.closes ? '<p class="role-close">Apply by ' + esc(niceDate(j.closes)) + "</p>" : "") +
-        '<a class="btn btn-amber" data-cta="job_apply" data-role="' + esc(j.title) + '" href="#s-apply">Apply for this role <span class="arr">→</span></a></div></details>';
+      '<div class="hero-cta rv">' + (jobs.length ? '<a class="btn btn-amber" data-cta="careers_roles" href="#s-roles">See open roles <span class="arr">→</span></a>' : "") + '<a class="btn btn-ghost" data-cta="careers_general" href="' + PAGES.careers + '?apply=general">Send a general application</a></div></div></section>';
+    t += '<section class="sec paper" id="s-roles" data-label="Open roles"><div class="wrap"><div class="sec-head"><div>' + eyebrow(c.rolesEyebrow || "Open roles") + '<h2 class="h2 split">' + words(c.rolesHeading || "Current openings.") + "</h2></div></div>";
+    if (jobs.length) t += '<div class="job-list">' + jobs.map(function (j, i) {
+      return '<article class="job rv" id="job-' + esc(jobKey(j)) + '" style="--d:' + (i % 2) * 80 + 'ms"><div class="job-tags">' + jobTags(j) + "</div><h3>" + esc(j.title) + "</h3>" + paras(j.summary, "job-desc") + jobReqs(j) +
+        '<div class="job-foot">' + (j.closes ? '<span class="job-dead">Apply by ' + esc(niceDate(j.closes)) + "</span>" : "<span></span>") +
+        '<a class="btn btn-amber" data-cta="job_apply" href="' + PAGES.careers + "?apply=" + encodeURIComponent(jobKey(j)) + '">Apply for this role <span class="arr">→</span></a></div></article>';
     }).join("") + "</div>";
-    else t += '<p class="lead rv">' + esc(c.noJobsText) + "</p>";
-    t += "</div></div></section>";
-    t += '<section class="sec contact" id="s-apply" data-label="Apply"><div class="wrap"><div class="faq-grid"><div>' + eyebrow(c.formEyebrow || "Apply") + '<h2 class="h2 split">' + words(c.formHeading || "Send your application.") + '</h2><p class="lead rv">' + esc(c.formIntro) + "</p></div>" +
-      '<div class="form rv"><form id="cv-form" novalidate>' +
-      '<div class="row"><div class="fld"><label for="cv-name">Full name</label><input id="cv-name" name="name" autocomplete="name" maxlength="100" required></div><div class="fld"><label for="cv-email">Email address</label><input id="cv-email" name="email" type="email" autocomplete="email" maxlength="160" required></div></div>' +
-      '<div class="row"><div class="fld"><label for="cv-phone">Contact number</label><input id="cv-phone" name="phone" type="tel" autocomplete="tel" maxlength="24" required></div><div class="fld"><label for="cv-pos">Position interested in</label><select id="cv-pos" name="position" required><option value="">Select…</option>' +
-      jobs.map(function (j) { return "<option>" + esc(j.title) + "</option>"; }).join("") + "<option>" + esc(general) + "</option></select></div></div>" +
-      '<div class="fld"><label for="cv-file">CV / résumé</label><input id="cv-file" name="cv" type="file" accept=".pdf,.doc,.docx,application/pdf" aria-describedby="cv-hint" required><small id="cv-hint">PDF preferred. Word (.doc, .docx) also accepted. Up to 5 MB.</small></div>' +
-      '<div class="fld"><label for="cv-msg">Message (optional)</label><textarea id="cv-msg" name="message" maxlength="3000"></textarea></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    else t += '<p class="lead rv job-none">' + esc(c.noJobsText) + "</p>";
+    t += '<p class="job-general rv">Not seeing your role? <a href="' + PAGES.careers + '?apply=general">Send a general application</a> and we keep your CV on file.</p></div></section>';
+    return t;
+  }
+  function applyHTML(C, jobs, v) {
+    var k = careersCfg(C), c = k.c, general = c.generalLabel || "General application";
+    var job = jobs.filter(function (j) { return jobKey(j) === v.apply; })[0] || null;
+    var t = '<section class="sec page-hero apply-hero" id="s-hero" data-label="Apply"><div class="wrap"><a class="apply-back" href="' + PAGES.careers + '">← All openings</a>' + eyebrow((c.label || "Careers") + " · " + (c.formEyebrow || "Apply")) +
+      '<h1 class="h2 split">' + words(v.applied ? "Application sent." : job ? job.title : general) + "</h1>";
+    if (v.applied) return t + '<div class="meet-done apply-done rv"><div class="tick" aria-hidden="true">✓</div><p>' + esc(c.thanks || "Thank you. Your application has been sent.") + '</p><div class="meet-acts"><a class="btn btn-amber" href="' + PAGES.careers + '">See all openings</a><a class="btn btn-ghost" href="' + PAGES.home + '">Back to the website</a></div></div></div></section>';
+    if (job) t += '<div class="job-tags rv">' + jobTags(job) + "</div>" + paras(job.summary, "lead rv") + '<div class="rv">' + jobReqs(job) + "</div>";
+    else if (v.apply !== "general") t += '<p class="lead rv">This opening is no longer listed. You can still apply below and choose a position.</p>';
+    t += "</div></section>";
+    var opt = function (j, label, on) { return '<option value="' + esc(label) + '" data-key="' + esc(j ? jobKey(j) : "general") + '" data-id="' + esc(j ? j.jobId || "" : "") + '" data-title="' + esc(j ? j.title : label) + '"' + (on ? " selected" : "") + ">" + esc(label) + "</option>"; };
+    var fld = function (id, label, input, cls) { return '<div class="fld' + (cls ? " " + cls : "") + '"><label for="' + id + '">' + label + "</label>" + input + "</div>"; };
+    t += '<section class="sec contact" id="s-apply" data-label="Application"><div class="wrap"><div class="faq-grid"><div>' + eyebrow(c.formEyebrow || "Apply") + '<h2 class="h2 split">' + words(c.formHeading || "Apply for this role.") + '</h2><p class="lead rv">' + esc(c.formIntro) + "</p></div>" +
+      '<div class="form rv"><form id="cv-form" action="' + esc(k.endpoint) + '" method="POST" enctype="multipart/form-data" novalidate>' +
+      '<input type="hidden" name="_subject" value=""><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_next" value="">' +
+      '<input type="hidden" name="Job ID" value="' + esc(job ? job.jobId || "" : "") + '"><input type="hidden" name="Source" value="' + esc((obj(C.brand).name || "Replicity") + " website careers form") + '">' +
+      '<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<div class="row">' + fld("cv-pos", "Position applying for", '<select id="cv-pos" name="Position" required>' + jobs.map(function (j) { return opt(j, (j.jobId ? j.jobId + " · " : "") + j.title, job === j); }).join("") + opt(null, general, !job) + "</select>") +
+        fld("cv-name", "Full name", '<input id="cv-name" name="name" autocomplete="name" maxlength="100" required>') + "</div>" +
+      '<div class="row">' + fld("cv-email", "Email address", '<input id="cv-email" name="email" type="email" autocomplete="email" maxlength="160" required>') +
+        fld("cv-phone", "Contact number", '<input id="cv-phone" name="Phone" type="tel" autocomplete="tel" maxlength="24" required>') + "</div>" +
+      '<div class="row">' + fld("cv-qual", "Highest qualification", '<input id="cv-qual" name="Qualification" maxlength="120" placeholder="e.g. M.Tech, Transportation Engineering" required>') +
+        fld("cv-inst", "Institute", '<input id="cv-inst" name="Institute" maxlength="120" required>') + "</div>" +
+      '<div class="row">' + fld("cv-exp", "Years of experience", '<input id="cv-exp" name="Experience" maxlength="40" placeholder="e.g. 2, or 0 for a fresher" required>') +
+        fld("cv-city", "Current city", '<input id="cv-city" name="Current city" autocomplete="address-level2" maxlength="80" required>') + "</div>" +
+      '<div class="row">' + fld("cv-join", "Earliest joining date", '<input id="cv-join" name="Earliest joining date" type="date" required>') +
+        fld("cv-link", "Portfolio or LinkedIn (optional)", '<input id="cv-link" name="Portfolio or LinkedIn" type="url" maxlength="300" placeholder="https://">') + "</div>" +
+      fld("cv-skills", "Skills and software", '<input id="cv-skills" name="Skills" maxlength="300" placeholder="e.g. traffic simulation, AutoCAD, QGIS, Python" required>') +
+      fld("cv-msg", "Short note (optional)", '<textarea id="cv-msg" name="Message" maxlength="3000" rows="4"></textarea>') +
+      fld("cv-file", "Upload your CV", '<input id="cv-file" name="attachment" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="cv-hint" required><small id="cv-hint">PDF preferred. Word (.doc, .docx) also accepted. Up to 5 MB. It is attached to the email our recruitment team receives.</small>') +
       (c.consent ? '<p class="cv-consent">' + esc(c.consent) + "</p>" : "") +
-      '<div class="form-foot"><span class="form-msg" id="cv-out" role="status"></span><button class="btn btn-amber" type="submit">Submit application <span class="arr">→</span></button></div></form>' +
-      '<div class="meet-done" id="cv-done" tabindex="-1" hidden><div class="tick" aria-hidden="true">✓</div><h3>Application received</h3><p id="cv-sum"></p></div></div></div></div></section>';
+      '<div class="form-foot"><span class="form-msg" id="cv-out" role="status"></span><button class="btn btn-amber" type="submit">Submit application <span class="arr">→</span></button></div>' +
+      (k.to ? '<p class="cv-consent cv-to">Your application goes to ' + esc(k.to) + ", with the job ID in the subject line.</p>" : "") + "</form></div></div></div></section>";
     return t;
   }
   function niceDate(d) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? +m[3] + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m[2] - 1] + " " + m[1] : d; }
@@ -438,7 +558,9 @@
       "<div><h2>Contact</h2><ul>" + (c.email ? '<li><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + "</a></li>" : "") + (c.phone ? '<li><a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, "")) + '">' + esc(c.phone) + "</a></li>" : "") + (f.linkedin ? '<li><a href="' + esc(f.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a></li>' : "") + "<li>" + meetLink(C, "", meetLabel(C) + " →") + "</li><li>" + esc(c.address) + "</li></ul></div></div>" +
       '<div class="foot-bottom"><span>© <span id="yr">' + new Date().getFullYear() + "</span> " + esc(f.copyright || b.name) + (f.udyam ? " · " + esc(f.udyam) : "") + (f.gstin ? " · GSTIN " + esc(f.gstin) : "") + '</span><a href="#s-hero">Back to top ↑</a></div></div></footer>' +
       (c.whatsapp ? '<a class="wa" id="wa" href="https://wa.me/' + esc(String(c.whatsapp).replace(/\D/g, "")) + '" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.3-.3z"/></svg></a>' : "") +
-      '<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Video"><button class="x" type="button" id="modal-x" aria-label="Close">×</button><video id="modal-v" controls playsinline></video></div>' +
+      '<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Video"><button class="x" type="button" id="modal-x" aria-label="Close">×</button><figure class="modal-fig"><video id="modal-v" controls playsinline preload="metadata"></video><figcaption id="modal-cap"></figcaption></figure></div>' +
+      (page === "home" ? '<div class="modal lb" id="lb" role="dialog" aria-modal="true" aria-label="Project photo"><button class="x" type="button" id="lb-x" aria-label="Close">×</button><div class="lb-stage"><img id="lb-img" alt=""></div>' +
+        '<button class="lb-nav lb-prev" type="button" id="lb-p" aria-label="Previous photo">‹</button><button class="lb-nav lb-next" type="button" id="lb-nx" aria-label="Next photo">›</button><span class="lb-n mono" id="lb-n"></span></div>' : "") +
       meetDialog(C);
   }
   function meetDialog(C) {
@@ -480,7 +602,7 @@
     var addr = c.address ? { "@type": "PostalAddress", streetAddress: c.address, addressLocality: "Chhatrapati Sambhajinagar", addressRegion: "Maharashtra", postalCode: "431001", addressCountry: "IN" } : undefined;
     var people = function (l) { return arr(l).filter(function (x) { return x && x.name; }).map(function (x) { return { "@type": "Person", name: x.name, jobTitle: String(x.role || "").trim() || undefined, image: absUrl(C, x.photo) || undefined, sameAs: x.linkedin || undefined }; }); };
     var orgLd = { "@type": "ProfessionalService", "@id": org, name: name, description: obj(C.site).metaDescription || "", url: home, logo: absUrl(C, "files/media/replicity-logo.png") || undefined, image: absUrl(C, obj(C.site).ogImage) || undefined, email: c.email || undefined, telephone: c.phone || undefined, address: addr,
-      areaServed: { "@type": "Country", name: "India" }, sameAs: obj(C.footer).linkedin ? [C.footer.linkedin] : undefined };
+      sameAs: obj(C.footer).linkedin ? [C.footer.linkedin] : undefined };
     var g = [orgLd, { "@type": "WebSite", "@id": home ? home + "#website" : "#website", url: home, name: name, inLanguage: "en-IN", publisher: { "@id": org } }];
     if (pg === "careers") {
       if (home) g.push({ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: name, item: home }, { "@type": "ListItem", position: 2, name: obj(C.careers).label || "Careers", item: absUrl(C, PAGES.careers) }] });
@@ -502,7 +624,7 @@
   };
   /* only the content a page really uses is embedded in it */
   var USED = { careers: ["site", "theme", "brand", "sections", "advisory", "careers", "contact", "meeting", "footer", "analytics"] };
-  USED.home = USED.careers.concat(["hero", "ticker", "stats", "services", "method", "lab", "events", "work", "products", "sectors", "team", "voices", "faq"]);
+  USED.home = USED.careers.concat(["hero", "ticker", "stats", "services", "method", "lab", "events", "work", "products", "sectors", "clients", "team", "voices", "faq"]);
   RP.buildPage = function (tpl, css, appCode, C, pg) {
     pg = PAGES[pg] ? pg : "home";
     var s = obj(C.site), m = RP.meta(C, pg), url = absUrl(C, m.path), own = {}, gsc = String(s.googleVerification || "").trim();
@@ -556,11 +678,14 @@
     applyTheme();
     // the built page already holds this content: use it as it is. Re-render for the live preview, or when a job may have closed since.
     page = PAGE;
-    if (!first || inFrame || !D.getElementById("nav") || (PAGE === "careers" && arr(obj(C.careers).jobs).some(function (j) { return j.closes; }))) D.getElementById("app").innerHTML = RP.renderHTML(C, PAGE);
+    if (PAGE === "careers") { var q = new URLSearchParams(W.location.search); careersView = { apply: q.get("apply") || "", applied: q.get("applied") === "1" }; }
+    var view = careersView && (careersView.apply || careersView.applied);
+    if (!first || inFrame || view || !D.getElementById("nav") || (PAGE === "careers" && arr(obj(C.careers).jobs).some(function (j) { return j.closes; }))) D.getElementById("app").innerHTML = RP.renderHTML(C, PAGE);
+    if (view) D.title = (careersView.applied ? "Application sent" : "Apply") + " | " + (obj(C.brand).name || "Replicity");
     first = false;
     var yr = D.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
     if (keepScroll) W.scrollTo(0, y);
-    initReveal(); initNav(); initServices(); initMethod(); initCounters(); initForm(); initMeet(); initCareers(); initMisc();
+    initReveal(); initNav(); initServices(); initMethod(); initCounters(); initForm(); initMeet(); initCareers(); initMisc(); initGeo();
     if (D.getElementById("lab-ring")) initLab();
     if (D.getElementById("crowd")) initCrowd();
     BG.setOn(obj(C.theme).bgAnimation !== false);
@@ -574,7 +699,19 @@
     els.forEach(function (e) { io.observe(e); });
     cleanups.push(function () { io.disconnect(); });
   }
-  /* ---------- counters ---------- */
+  /* ---------- founder's project map: a city, its arc and its projects light up together; a tap on a city keeps it lit ---------- */
+  function initGeo() { // point at (or tap) a city: its pin and arc light up and the panel lists its projects
+    var g = D.querySelector(".gm"), map = g && g.querySelector(".gm-map"); if (!map) return;
+    var lock = "", cards = g.querySelectorAll(".gm-card");
+    function light(c) { g.classList.toggle("gm-focus", !!c); map.querySelectorAll("[data-c]").forEach(function (e) { e.classList.toggle("on", !!c && e.getAttribute("data-c") === c); }); }
+    function show(c) { cards.forEach(function (e) { e.hidden = e.getAttribute("data-k") !== c; }); map.querySelectorAll(".gm-pin").forEach(function (p) { p.classList.toggle("sel", p.getAttribute("data-c") === c); }); }
+    function key(e) { var t = e.target && e.target.closest ? e.target.closest("[data-c]") : null; return t && map.contains(t) ? t.getAttribute("data-c") : ""; }
+    map.addEventListener("mouseover", function (e) { var c = key(e); light(c || lock); if (c) show(c); });
+    map.addEventListener("mouseleave", function () { light(lock); });
+    map.addEventListener("focusin", function (e) { var c = key(e); if (c) { light(c); show(c); } });
+    map.addEventListener("focusout", function (e) { if (!e.relatedTarget || !map.contains(e.relatedTarget)) light(lock); });
+    map.addEventListener("click", function (e) { var p = e.target.closest && e.target.closest(".gm-pin"); if (!p) return; var c = p.getAttribute("data-c"); lock = lock === c ? "" : c; light(lock); show(c); });
+  }  /* ---------- counters ---------- */
   function initCounters() {
     var els = D.querySelectorAll("[data-count]");
     var io = new IntersectionObserver(function (es) {
@@ -677,8 +814,37 @@
     });
   }
   /* ---------- Meet Schedule dialog ---------- */
+  /* With a Calendly link the buttons open Calendly's scheduler over the page. Its script loads only when a visitor
+     is about to use it (hover, focus or an idle moment); until it has loaded, or for any other booking link, the link opens in a new tab. */
+  var calP = null;
+  function loadCalendly() {
+    if (calP) return calP;
+    calP = new Promise(function (ok, no) {
+      if (W.Calendly) return ok();
+      var l = D.createElement("link"); l.rel = "stylesheet"; l.href = "https://assets.calendly.com/assets/external/widget.css"; D.head.appendChild(l);
+      var s = D.createElement("script"); s.src = "https://assets.calendly.com/assets/external/widget.js"; s.async = true;
+      s.onload = function () { W.Calendly ? ok() : no(); }; s.onerror = function () { calP = null; no(); }; D.head.appendChild(s);
+    });
+    return calP;
+  }
+  function initCalendly(url) {
+    if (!/^https:\/\/calendly\.com\//i.test(url) || inFrame) return;
+    var a = D.querySelectorAll("[data-meet]"), warm = function () { loadCalendly().catch(function () {}); };
+    a.forEach(function (x) {
+      x.addEventListener("pointerenter", warm, { once: true }); x.addEventListener("focus", warm, { once: true });
+      x.addEventListener("click", function (e) {
+        if (!W.Calendly || e.ctrlKey || e.metaKey || e.shiftKey) return; // not ready, or a new tab was asked for: follow the link
+        e.preventDefault();
+        W.Calendly.initPopupWidget({ url: url + (url.indexOf("?") < 0 ? "?" : "&") + "hide_gdpr_banner=1" });
+      });
+    });
+    if (W.requestIdleCallback) W.requestIdleCallback(warm, { timeout: 6000 }); else setTimeout(warm, 4000);
+    var onMsg = function (e) { if (e.origin === "https://calendly.com" && e.data && e.data.event === "calendly.event_scheduled") track("meeting_booked", { method: "calendly" }); };
+    W.addEventListener("message", onMsg); cleanups.push(function () { W.removeEventListener("message", onMsg); });
+  }
   function initMeet() {
-    var dlg = D.getElementById("meet"); if (!dlg) return; // a booking link is set: the buttons open it directly
+    var url = bookingUrl(C); if (url) return initCalendly(url);
+    var dlg = D.getElementById("meet"); if (!dlg) return;
     var f = D.getElementById("meet-form"), out = D.getElementById("meet-out"), done = D.getElementById("meet-done"), m = obj(C.meeting), c = obj(C.contact), back = null;
     var WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     var dur = Number(m.duration) || 30, two = function (n) { return String(n).padStart(2, "0"); };
@@ -724,10 +890,13 @@
           '<button class="btn btn-amber" type="button" id="meet-close">Done</button>';
         D.getElementById("meet-close").addEventListener("click", function () { close(); f.reset(); });
       }
-      if (c.formEndpoint) {
+      // sent automatically: to the form service set in the dashboard, else through FormSubmit to the meeting inbox
+      var to = String(m.notifyEmail || c.email || "").trim(), ep = c.formEndpoint || (to ? "https://formsubmit.co/ajax/" + to : "");
+      if (ep) {
         out.className = "form-msg"; out.textContent = "Sending…";
-        fetch(c.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "Meeting request: " + when, type: "Meeting request", when: when, mode: r.mode, date: r.date, time: r.time + " IST", name: r.name, organisation: r.organisation, email: r.email, phone: r.phone, agenda: r.agenda }) })
-          .then(function (x) { if (!x.ok) throw 0; finish(true); })
+        fetch(ep, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "Meeting request: " + when + " | " + r.name, _template: "table", _captcha: "false", type: "Meeting request", when: when, mode: r.mode, date: r.date, time: r.time + " IST", name: r.name, organisation: r.organisation, email: r.email, phone: r.phone, agenda: r.agenda }) })
+          .then(function (x) { if (!x.ok) throw 0; return x.json().catch(function () { return {}; }); })
+          .then(function (j) { if (j && String(j.success) === "false") throw 0; finish(true); })
           .catch(function () { out.className = "form-msg err"; out.textContent = "Could not send. Please email " + (c.email || "us") + " or message us on WhatsApp."; });
       } else {
         openMail("mailto:" + (c.email || "") + "?subject=" + encodeURIComponent("Meeting request: " + when) + "&body=" + encodeURIComponent(body));
@@ -735,50 +904,68 @@
       }
     });
   }
-  /* ---------- careers: application form ---------- */
+  /* ---------- careers: application form ----------
+     The form posts itself (multipart) to FormSubmit, which emails every field and the CV as an attachment to the
+     recruitment inbox and then sends the applicant back to careers.html?applied=1. Just before that, a copy goes to
+     the site's own server (api/index.php) when there is one, for the dashboard's Applications list. */
   function initCareers() {
     var f = D.getElementById("cv-form"); if (!f) return;
-    var out = D.getElementById("cv-out"), done = D.getElementById("cv-done"), btn = f.querySelector("button[type=submit]"), mail = obj(C.careers).email || obj(C.contact).email || "us", busy = false;
-    function choose(role) { Array.prototype.forEach.call(f.position.options, function (o) { if (o.value && (o.value === role || slug(o.value) === role)) f.position.value = o.value; }); }
-    D.querySelectorAll("[data-role]").forEach(function (a) { a.addEventListener("click", function () { choose(a.dataset.role); }); });
-    var want = new URLSearchParams(W.location.search).get("role"); if (want) choose(want);
+    var k = careersCfg(C), out = D.getElementById("cv-out"), btn = f.querySelector("button[type=submit]"), mail = k.to || "us", busy = false, E = f.elements;
     var CHECK = {
+      "Position": function (v) { return !v && "Please choose a position."; },
       name: function (v) { return v.trim().length < 2 && "Please add your full name."; },
       email: function (v) { return !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) && "Please add a valid email address."; },
-      phone: function (v) { return (!/^\+?[\d\s().-]+$/.test(v.trim()) || !/^\d{7,15}$/.test(v.replace(/\D/g, ""))) && "Please add a valid contact number."; },
-      position: function (v) { return !v && "Please choose a position."; },
-      cv: function () { var x = f.cv.files[0]; return !x ? "Please attach your CV." : !CV_EXT.test(x.name) ? "Please attach a PDF or Word file." : x.size > CV_MAX ? "This file is " + (x.size / 1048576).toFixed(1) + " MB. The limit is 5 MB." : !x.size && "This file is empty."; }
+      "Phone": function (v) { return (!/^\+?[\d\s().-]+$/.test(v.trim()) || !/^\d{7,15}$/.test(v.replace(/\D/g, ""))) && "Please add a valid contact number."; },
+      "Qualification": function (v) { return !v.trim() && "Please add your highest qualification."; },
+      "Institute": function (v) { return !v.trim() && "Please add your institute."; },
+      "Experience": function (v) { return !v.trim() && "Please add your years of experience."; },
+      "Current city": function (v) { return !v.trim() && "Please add your current city."; },
+      "Earliest joining date": function (v) { return !v && "Please choose a date."; },
+      "Portfolio or LinkedIn": function (v) { return v.trim() && !/^https?:\/\/\S+\.\S+/i.test(v.trim()) && "Please add a full link starting with https://, or leave it empty."; },
+      "Skills": function (v) { return !v.trim() && "Please list your main skills and software."; },
+      attachment: function () { var x = E.attachment.files[0]; return !x ? "Please attach your CV." : !CV_EXT.test(x.name) ? "Please attach a PDF or Word file." : x.size > CV_MAX ? "This file is " + (x.size / 1048576).toFixed(1) + " MB. The limit is 5 MB." : !x.size && "This file is empty."; }
     };
-    function mark(k, msg) {
-      var el = f.elements[k], box = el.parentNode, e = box.querySelector(".fld-err");
-      if (msg && !e) { e = D.createElement("small"); e.className = "fld-err"; e.id = "err-" + k; box.appendChild(e); }
-      if (msg) { e.textContent = msg; el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", (k === "cv" ? "cv-hint " : "") + "err-" + k); }
-      else { if (e) e.remove(); el.removeAttribute("aria-invalid"); if (k === "cv") el.setAttribute("aria-describedby", "cv-hint"); else el.removeAttribute("aria-describedby"); }
+    function mark(key, msg) {
+      var el = E[key], box = el.parentNode, id = "err-" + slug(key), e = box.querySelector(".fld-err");
+      if (msg && !e) { e = D.createElement("small"); e.className = "fld-err"; e.id = id; box.appendChild(e); }
+      if (msg) { e.textContent = msg; el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", (key === "attachment" ? "cv-hint " : "") + id); }
+      else { if (e) e.remove(); el.removeAttribute("aria-invalid"); if (key === "attachment") el.setAttribute("aria-describedby", "cv-hint"); else el.removeAttribute("aria-describedby"); }
       return !msg;
     }
-    Object.keys(CHECK).forEach(function (k) {
-      f.elements[k].addEventListener("change", function () {
-        var ok = mark(k, CHECK[k](f.elements[k].value) || "");
-        if (k === "cv" && ok) track("cv_upload", { file_type: f.cv.files[0].name.split(".").pop().toLowerCase(), file_size_kb: Math.round(f.cv.files[0].size / 1024) });
+    Object.keys(CHECK).forEach(function (key) {
+      E[key].addEventListener("change", function () {
+        var ok = mark(key, CHECK[key](E[key].value) || "");
+        if (key === "attachment" && ok) track("cv_upload", { file_type: E.attachment.files[0].name.split(".").pop().toLowerCase(), file_size_kb: Math.round(E.attachment.files[0].size / 1024) });
       });
     });
+    var join = E["Earliest joining date"]; if (join) join.min = today();
     function fail(t) { out.className = "form-msg err"; out.textContent = t; }
+    function chosen() { var o = E.Position.options[E.Position.selectedIndex] || {}, d = o.dataset || {}; return { id: d.id || "", title: d.title || E.Position.value }; }
+    // a copy for the site's own server, when it has one (on a static host this simply fails and is ignored)
+    function copyToServer() {
+      if (!/^https?:$/.test(W.location.protocol)) return Promise.resolve();
+      var j = chosen(), fd = new FormData(), note = ["Qualification", "Institute", "Experience", "Current city", "Earliest joining date", "Portfolio or LinkedIn", "Skills"].map(function (x) { return E[x].value.trim() ? x + ": " + E[x].value.trim() : ""; }).filter(Boolean).join("\n");
+      fd.append("name", E.name.value.trim()); fd.append("email", E.email.value.trim()); fd.append("phone", E.Phone.value.trim());
+      fd.append("position", (j.id ? j.id + " " : "") + j.title); fd.append("message", (note + (E.Message.value.trim() ? "\n\n" + E.Message.value.trim() : "")).slice(0, 3000));
+      fd.append("cv", E.attachment.files[0]); fd.append("website", "");
+      var ctl = W.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+      return fetch("api/index.php?a=apply", { method: "POST", body: fd, headers: { Accept: "application/json" }, signal: ctl ? ctl.signal : undefined }).catch(function () {}).then(function () { clearTimeout(timer); });
+    }
     f.addEventListener("submit", function (ev) {
       ev.preventDefault(); if (busy) return;
-      var bad = Object.keys(CHECK).filter(function (k) { return !mark(k, CHECK[k](f.elements[k].value) || ""); });
-      if (bad.length) { fail("Please check the highlighted fields."); f.elements[bad[0]].focus(); return; }
-      busy = true; btn.disabled = true; out.className = "form-msg"; out.textContent = "Uploading your application…";
-      var pos = f.position.value;
-      fetch("api/index.php?a=apply", { method: "POST", body: new FormData(f), headers: { Accept: "application/json" } })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
-        .then(function (r) {
-          if (!r.ok) { if (r.j.fields) Object.keys(r.j.fields).forEach(function (k) { if (CHECK[k]) mark(k, r.j.fields[k]); }); fail(r.j.error || "Could not send your application."); return; }
-          track("career_application_submit", { position: pos });
-          D.getElementById("cv-sum").textContent = "Thank you. Your application for “" + pos + "” has reached us" + (r.j.ref ? " (reference " + r.j.ref + ")" : "") + ". We will contact you by email if your profile matches our needs.";
-          f.reset(); out.textContent = ""; f.hidden = true; done.hidden = false; done.focus();
-        })
-        .catch(function () { fail("Your application could not be sent. Please email your CV to " + mail + "."); })
-        .then(function () { busy = false; btn.disabled = false; });
+      if (E._honey.value) return;
+      var bad = Object.keys(CHECK).filter(function (key) { return !mark(key, CHECK[key](E[key].value) || ""); });
+      if (bad.length) { fail("Please check the highlighted fields."); E[bad[0]].focus(); return; }
+      if (!k.endpoint) { fail("Applications are not open online yet. Please email your CV to " + mail + "."); return; }
+      var j = chosen(), name = E.name.value.trim();
+      E._subject.value = "Job Application " + (j.id ? j.id + " " : "") + j.title + " | " + name;
+      E["Job ID"].value = j.id || "General";
+      E._next.value = W.location.href.split(/[?#]/)[0] + "?applied=1";
+      E.Position.options[E.Position.selectedIndex].value = (j.id ? j.id + " " : "") + j.title;
+      busy = true; btn.disabled = true; out.className = "form-msg"; out.textContent = "Sending your application…";
+      track("career_application_submit", { position: j.title, job_id: j.id || "general" });
+      copyToServer().then(function () { HTMLFormElement.prototype.submit.call(f); });
+      setTimeout(function () { busy = false; btn.disabled = false; }, 15000); // if the visitor comes back without leaving
     });
   }
   /* ---------- Google Analytics 4 ---------- */
@@ -807,12 +994,37 @@
         b.addEventListener("pointerleave", function () { b.style.transform = ""; });
       });
     }
-    var fo = D.getElementById("film-open"), m = D.getElementById("modal"), mv = D.getElementById("modal-v");
-    function close() { m.classList.remove("on"); mv.pause(); mv.removeAttribute("src"); mv.load(); }
-    if (fo) fo.addEventListener("click", function () { mv.src = fo.dataset.src; m.classList.add("on"); mv.play().catch(function () {}); });
+    var fo = D.getElementById("film-open"), m = D.getElementById("modal"), mv = D.getElementById("modal-v"), mc = D.getElementById("modal-cap"), back = null;
+    function close() { m.classList.remove("on"); root.classList.remove("meet-lock"); mv.pause(); mv.removeAttribute("src"); mv.load(); if (back && back.focus) back.focus(); }
+    function play(src, cap, from) { back = from || null; mv.src = src; if (mc) mc.textContent = cap || ""; m.setAttribute("aria-label", cap || "Video"); m.classList.add("on"); root.classList.add("meet-lock"); mv.play().catch(function () {}); D.getElementById("modal-x").focus(); }
+    if (fo) fo.addEventListener("click", function () { play(fo.dataset.src, "", fo); });
+    D.querySelectorAll(".case-play").forEach(function (b) { b.addEventListener("click", function () { play(b.dataset.video, b.dataset.cap, b); track("project_video_play", { video: b.dataset.cap }); }); });
     D.getElementById("modal-x").addEventListener("click", close);
     m.addEventListener("click", function (e) { if (e.target === m) close(); });
-    var onKey = function (e) { if (e.key === "Escape") { if (m.classList.contains("on")) close(); root.classList.remove("menu-open"); } };
+    // drone footage plays in place, muted, only while it is on screen
+    var loops = D.querySelectorAll("video.case-loop");
+    if (loops.length && "IntersectionObserver" in W) {
+      var lio = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; if (e.isIntersecting) { if (!v.src) { v.src = v.dataset.src; } if (motion) v.play().catch(function () {}); } else if (!v.paused) v.pause(); }); }, { threshold: .25 });
+      loops.forEach(function (v) { v.muted = true; lio.observe(v); }); cleanups.push(function () { lio.disconnect(); });
+    }
+    // photos from each study open full size; arrows step through the photos of the same card
+    var lb = D.getElementById("lb"), li = D.getElementById("lb-img"), set = [], at = 0, lbBack = null;
+    function show(i) { at = (i + set.length) % set.length; li.src = set[at]; D.getElementById("lb-n").textContent = set.length > 1 ? at + 1 + " / " + set.length : ""; }
+    function lbClose() { lb.classList.remove("on"); root.classList.remove("meet-lock"); li.removeAttribute("src"); if (lbBack && lbBack.focus) lbBack.focus(); }
+    if (lb) {
+      D.querySelectorAll(".case-photos").forEach(function (row) {
+        var list = Array.prototype.map.call(row.querySelectorAll("[data-full]"), function (b) { return b.dataset.full; });
+        row.querySelectorAll("[data-full]").forEach(function (b, i) { b.addEventListener("click", function () { set = list; lbBack = b; show(i); lb.classList.add("on"); root.classList.add("meet-lock"); D.getElementById("lb-x").focus(); }); });
+      });
+      D.getElementById("lb-x").addEventListener("click", lbClose);
+      D.getElementById("lb-p").addEventListener("click", function () { show(at - 1); });
+      D.getElementById("lb-nx").addEventListener("click", function () { show(at + 1); });
+      lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("lb-stage")) lbClose(); });
+    }
+    var onKey = function (e) {
+      if (lb && lb.classList.contains("on")) { if (e.key === "Escape") lbClose(); else if (e.key === "ArrowLeft") show(at - 1); else if (e.key === "ArrowRight") show(at + 1); return; }
+      if (e.key === "Escape") { if (m.classList.contains("on")) close(); root.classList.remove("menu-open"); }
+    };
     D.addEventListener("keydown", onKey); cleanups.push(function () { D.removeEventListener("keydown", onKey); });
     var h1 = D.querySelector(".hero h1"), hl = D.querySelector(".hero .lead");
     if (h1 && motion) tickers.push({ fn: function () { if (scrollY > vh * 1.2) return; var p = scrollY / vh; h1.style.transform = "translate3d(0," + (p * 90).toFixed(1) + "px,0)"; h1.style.opacity = (1 - p * .9).toFixed(3); if (hl) hl.style.opacity = (1 - p * 1.3).toFixed(3); } });

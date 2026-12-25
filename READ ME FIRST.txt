@@ -59,12 +59,41 @@ including the hidden file .htaccess and the api folder.
   Calendly link          Meet Schedule          https://calendly.com/you/30min
   GA4 Measurement ID     Analytics & Google     G-XXXXXXXXXX
   Search Console code    Analytics & Google     the "HTML tag"
-  Advisors               Advisory               section shows after the first one
-  Job roles              Careers page & roles
+  Team CVs               About & team           PDF per person, public on the site
+  Advisors               Advisors               photo, bio and LinkedIn per person
+  Job roles + job IDs    Careers page & roles
+  Recruitment email      Careers page & roles   replicityofficial@gmail.com
   Enquiry form service   Contact & form         optional, e.g. formspree.io
 
-  Meet Schedule opens the Calendly link in a new tab. If the link is emptied,
-  the request form is shown instead.
+  Meet Schedule opens Replicity's Calendly scheduler over the page. Calendly
+  emails each booking, with its date and time, to the Calendly account's email:
+  create the Calendly account with replicityofficial@gmail.com. If the link is
+  empty, a request form is shown instead and the request is emailed
+  automatically (FormSubmit) to the address set in Meet Schedule.
+
+  Job applications: each role's "Apply" button opens careers.html?apply=<id>.
+  The form sends every field and the CV (PDF/Word, up to 5 MB) to the
+  recruitment email through FormSubmit, subject
+  "Job Application <job ID> <position> | <name>". The very first application
+  (and the first meeting request) makes FormSubmit send an activation email to
+  that address: open it and click Activate once. Check the spam folder.
+  A copy also goes to Careers > Applications when the PHP or Cloudflare
+  server is running.
+
+  Project videos live in files/media/projects (each under 25 MB, the limit on
+  Cloudflare Pages).
+
+  Project map (dashboard > At a glance > Project map): a map of India beside
+  the founder's numbers. Add a city or site with its latitude and longitude
+  (in Google Maps, right-click the place and click the numbers to copy them),
+  choose where its name sits (right, left, above or below the dot, so names do
+  not overlap), then add projects to it as Ongoing or Completed. Pointing at
+  or tapping a city lists its projects beside the map; a project can link to
+  its card in Projects. Pins grow with the number of projects.
+
+  Our clients (dashboard > Our clients): add each client's name and logo,
+  then switch the section on with its toggle in the left menu. It stays off
+  the website while the list is empty.
   Until a domain is set, no sitemap.xml is written.
 
 ------------------------------------------------------------
