@@ -23,7 +23,7 @@ window.RP_CONTENT = {
     "tagline": "Traffic · Simulation · Analytics",
     "established": "2022",
     "showEstablished": false,
-    "domain": "",
+    "domain": "replicity.pages.dev",
     "metaTitle": "Traffic Simulation & Transport Modelling | Replicity",
     "metaDescription": "Traffic simulation, transport modelling and road safety for cities and highways: corridor and junction studies, scenario testing, signal design, traffic surveys and road safety audits. Based in India, taking on projects worldwide.",
     "keywords": "traffic simulation consultant, traffic simulation India, transport modelling consultant, microsimulation, Aimsun Next, junction capacity analysis, junction design, signal timing, OD matrix calibration, traffic impact assessment, road safety audit IRC SP 88, public transport planning, BRT, pedestrian analysis, traffic survey company India, crowd management Kumbh 2027, Simhastha 2028 mobility, traffic consultant Chhatrapati Sambhajinagar, Maharashtra",
@@ -1068,16 +1068,17 @@ window.RP_CONTENT = {
         "role": "Founder & Director",
         "credential": "Replicity",
         "bio": "",
-        "photo": "files/media/team-1.webp",
+        "photo": "files/media/gemini-generated-image-cd207d82923c045e.webp",
         "video": "",
-        "linkedin": "https://www.linkedin.com/in/kushal-khivansara"
+        "linkedin": "https://www.linkedin.com/in/kushal-khivansara",
+        "cv": "files/media/kushal-khivansara-cv.pdf"
       },
       {
         "name": "Sagar Piwal",
         "role": "Traffic Modeller",
         "credential": "Replicity",
         "bio": "",
-        "photo": "files/media/team-2.webp",
+        "photo": "files/media/gemini-generated-image-b98a9e85b5859b15.webp",
         "video": "",
         "linkedin": ""
       },
@@ -1086,7 +1087,7 @@ window.RP_CONTENT = {
         "role": "AI & Data Science",
         "credential": "Replicity",
         "bio": "",
-        "photo": "files/media/team-3.webp",
+        "photo": "files/media/gemini-generated-image-1489ceaccad2c78d.webp",
         "video": "",
         "linkedin": "https://www.linkedin.com/in/tejas-bagal/"
       },
