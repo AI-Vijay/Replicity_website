@@ -167,9 +167,9 @@ input[type=range]{width:100%}
   </section>
 </div>
 <script>window.RP_ADMIN = true;</script>
-<script src="src/content.js"></script>
-<script src="src/bundle.js" onerror="void 0"></script>
-<script src="src/app.js"></script>
-<script src="src/admin.js"></script>
+<script>
+/* always load fresh files: an old copy from the browser cache could be published over newer content */
+["content", "bundle", "app", "admin"].forEach(function (f) { document.write('<script src="src/' + f + '.js?t=' + Date.now() + '"><\/script>'); });
+</script>
 </body>
 </html>

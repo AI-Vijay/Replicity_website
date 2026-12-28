@@ -23,7 +23,7 @@ window.RP_CONTENT = {
     "tagline": "Traffic · Simulation · Analytics",
     "established": "2022",
     "showEstablished": false,
-    "domain": "replicity.pages.dev",
+    "domain": "replicity.tech",
     "metaTitle": "Traffic Simulation & Transport Modelling | Replicity",
     "metaDescription": "Traffic simulation, transport modelling and road safety for cities and highways: corridor and junction studies, scenario testing, signal design, traffic surveys and road safety audits. Based in India, taking on projects worldwide.",
     "keywords": "traffic simulation consultant, traffic simulation India, transport modelling consultant, microsimulation, Aimsun Next, junction capacity analysis, junction design, signal timing, OD matrix calibration, traffic impact assessment, road safety audit IRC SP 88, public transport planning, BRT, pedestrian analysis, traffic survey company India, crowd management Kumbh 2027, Simhastha 2028 mobility, traffic consultant Chhatrapati Sambhajinagar, Maharashtra",

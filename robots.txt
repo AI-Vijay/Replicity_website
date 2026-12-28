@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /api/
-Sitemap: https://replicity.pages.dev/sitemap.xml
+Sitemap: https://replicity.tech/sitemap.xml
