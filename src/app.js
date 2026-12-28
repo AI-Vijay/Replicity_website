@@ -351,7 +351,7 @@
       '<h2 class="h2 split">' + words(w.heading) + '</h2></div><p class="lead rv">' + esc(w.intro) + '</p></div><div class="work-list">' +
       arr(w.items).map(function (x, i) {
         var alt = esc(x.title + (x.place ? ", " + x.place : "")), photos = arr(x.photos).filter(Boolean), still = x.poster || x.image || photos[0] || "", art = "";
-        if (x.video && x.loop) art = '<video class="case-loop" muted loop playsinline preload="none"' + (still ? ' poster="' + esc(still) + '"' : "") + ' data-src="' + esc(x.video) + '" aria-label="' + esc(x.videoLabel || x.title) + '"></video>';
+        if (x.video && x.loop) art = '<video class="case-loop" muted loop playsinline preload="none" disablepictureinpicture controlslist="nodownload" draggable="false"' + (still ? ' poster="' + esc(still) + '"' : "") + ' data-src="' + esc(x.video) + '" aria-label="' + esc(x.videoLabel || x.title) + '"></video>';
         else if (still) art = '<img src="' + esc(still) + '" alt="' + alt + '" loading="lazy" decoding="async">';
         if (x.video && !x.loop) art += '<button class="case-play" type="button" data-video="' + esc(x.video) + '" data-cap="' + esc(x.videoLabel || x.title) + '"><i aria-hidden="true"></i><span>' + esc(x.videoLabel || "Watch the video") + (x.duration ? " <em>" + esc(x.duration) + "</em>" : "") + "</span></button>";
         if (x.video && x.loop && x.videoLabel) art += '<span class="case-cap">' + esc(x.videoLabel) + "</span>";
@@ -558,7 +558,7 @@
       "<div><h2>Contact</h2><ul>" + (c.email ? '<li><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + "</a></li>" : "") + (c.phone ? '<li><a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, "")) + '">' + esc(c.phone) + "</a></li>" : "") + (f.linkedin ? '<li><a href="' + esc(f.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a></li>' : "") + "<li>" + meetLink(C, "", meetLabel(C) + " →") + "</li><li>" + esc(c.address) + "</li></ul></div></div>" +
       '<div class="foot-bottom"><span>© <span id="yr">' + new Date().getFullYear() + "</span> " + esc(f.copyright || b.name) + (f.udyam ? " · " + esc(f.udyam) : "") + (f.gstin ? " · GSTIN " + esc(f.gstin) : "") + '</span><a href="#s-hero">Back to top ↑</a></div></div></footer>' +
       (c.whatsapp ? '<a class="wa" id="wa" href="https://wa.me/' + esc(String(c.whatsapp).replace(/\D/g, "")) + '" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.3-.3z"/></svg></a>' : "") +
-      '<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Video"><button class="x" type="button" id="modal-x" aria-label="Close">×</button><figure class="modal-fig"><video id="modal-v" controls playsinline preload="metadata"></video><figcaption id="modal-cap"></figcaption></figure></div>' +
+      '<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Video"><button class="x" type="button" id="modal-x" aria-label="Close">×</button><figure class="modal-fig"><video id="modal-v" controls controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture draggable="false" playsinline preload="metadata"></video><figcaption id="modal-cap"></figcaption></figure></div>' +
       (page === "home" ? '<div class="modal lb" id="lb" role="dialog" aria-modal="true" aria-label="Project photo"><button class="x" type="button" id="lb-x" aria-label="Close">×</button><div class="lb-stage"><img id="lb-img" alt=""></div>' +
         '<button class="lb-nav lb-prev" type="button" id="lb-p" aria-label="Previous photo">‹</button><button class="lb-nav lb-next" type="button" id="lb-nx" aria-label="Next photo">›</button><span class="lb-n mono" id="lb-n"></span></div>' : "") +
       meetDialog(C);
@@ -1001,6 +1001,10 @@
     D.querySelectorAll(".case-play").forEach(function (b) { b.addEventListener("click", function () { play(b.dataset.video, b.dataset.cap, b); track("project_video_play", { video: b.dataset.cap }); }); });
     D.getElementById("modal-x").addEventListener("click", close);
     m.addEventListener("click", function (e) { if (e.target === m) close(); });
+    // no "Save video as" / "Save image as" menu or dragging out on project videos and photos
+    var guard = function (e) { var t = e.target; if (t && t.closest && t.closest("video, .case-art, .case-photos, #lb, #modal")) e.preventDefault(); };
+    D.addEventListener("contextmenu", guard); D.addEventListener("dragstart", guard);
+    cleanups.push(function () { D.removeEventListener("contextmenu", guard); D.removeEventListener("dragstart", guard); });
     // drone footage plays in place, muted, only while it is on screen
     var loops = D.querySelectorAll("video.case-loop");
     if (loops.length && "IntersectionObserver" in W) {

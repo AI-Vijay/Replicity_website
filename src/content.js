@@ -137,7 +137,7 @@ window.RP_CONTENT = {
     }
   ],
   "hero": {
-    "eyebrow": "",
+    "eyebrow": "Founded by an IIT Delhi alumnus",
     "headlineLine1": "Traffic decisions,",
     "headlineLine2": "tested before",
     "line1": "Traffic decisions,",
@@ -220,7 +220,7 @@ window.RP_CONTENT = {
         "note": ""
       },
       {
-        "value": "4",
+        "value": "3",
         "suffix": "+",
         "label": "Ongoing projects",
         "note": ""
@@ -817,7 +817,11 @@ window.RP_CONTENT = {
           "files/media/projects/bhopal-city-model-validation.jpg",
           "files/media/projects/bhopal-city-model-summary.jpg"
         ],
-        "image": ""
+        "image": "",
+        "watermark": true,
+        "wmColor": "auto",
+        "wmCustom": "",
+        "wmStrength": 40
       },
       {
         "title": "Green Corridor Traffic Simulation Study",
@@ -839,7 +843,11 @@ window.RP_CONTENT = {
           "files/media/projects/lucknow-twm-proposed.jpg",
           "files/media/projects/lucknow-twm-conflict.jpg"
         ],
-        "image": ""
+        "image": "",
+        "watermark": true,
+        "wmColor": "auto",
+        "wmCustom": "",
+        "wmStrength": 40
       },
       {
         "title": "Hari Phatak Bridge Traffic Circulation Plan",
@@ -861,7 +869,11 @@ window.RP_CONTENT = {
           "files/media/projects/hari-phatak-aerial.jpg",
           "files/media/projects/hari-phatak-conflicts.jpg"
         ],
-        "image": ""
+        "image": "",
+        "watermark": true,
+        "wmColor": "auto",
+        "wmCustom": "",
+        "wmStrength": 40
       },
       {
         "title": "Flyover Feasibility & Road Safety Audits",
@@ -887,7 +899,11 @@ window.RP_CONTENT = {
           "files/media/projects/rewa-3d-simulation.jpg",
           "files/media/projects/rewa-site-visit.jpg"
         ],
-        "image": ""
+        "image": "",
+        "watermark": true,
+        "wmColor": "auto",
+        "wmCustom": "",
+        "wmStrength": 40
       },
       {
         "title": "Ujjain Elevated Corridor Traffic Simulation",
@@ -910,7 +926,11 @@ window.RP_CONTENT = {
           "files/media/projects/ujjain-alignment-aerial.jpg",
           "files/media/projects/ujjain-elevated-corridor-rob.jpg"
         ],
-        "image": ""
+        "image": "",
+        "watermark": true,
+        "wmColor": "auto",
+        "wmCustom": "",
+        "wmStrength": 40
       },
       {
         "title": "Proposed 4-Lane Western Bhopal Bypass",
@@ -934,7 +954,11 @@ window.RP_CONTENT = {
           "files/media/projects/western-bypass-stress-test.jpg",
           "files/media/projects/western-bypass-safety-audit.jpg"
         ],
-        "image": ""
+        "image": "",
+        "watermark": true,
+        "wmColor": "auto",
+        "wmCustom": "",
+        "wmStrength": 40
       }
     ],
     "researchHeading": "Research projects",
@@ -958,7 +982,8 @@ window.RP_CONTENT = {
         "year": "Sep to Nov 2024",
         "summary": "Analysis of 3,598 vehicle trajectories for speed compliance and acceleration across seven vehicle types. Buses were the most erratic category."
       }
-    ]
+    ],
+    "watermarkText": "Kushal Khivansara · Traffic simulation"
   },
   "products": {
     "eyebrow": "Products",
@@ -1306,7 +1331,7 @@ window.RP_CONTENT = {
   },
   "meeting": {
     "label": "Meet Schedule",
-    "bookingUrl": "",
+    "bookingUrl": "https://calendly.com/replicityofficial/30min",
     "heading": "Schedule a meeting",
     "intro": "Pick how and when to meet. The request reaches us by email and we confirm the slot within one working day.",
     "modes": [

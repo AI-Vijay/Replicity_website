@@ -427,9 +427,43 @@
     }
     draw(); return box;
   }
+  /* Per-project watermark. The dashboard keeps the settings; "Apply watermarks.bat" (in _site-tools, beside the website
+     folders) burns them into the files from the untouched originals, so downloaded copies keep the mark. */
+  var WM_TEXT = "Kushal Khivansara · Traffic simulation";
+  function wmColours(it, lightBg) { // the same rules as _site-tools/watermark.js
+    var mode = it.wmColor || "auto", c = mode === "white" ? "#ffffff" : mode === "dark" ? "#1a1a1a" : mode === "custom" ? (it.wmCustom || "#E8962D") : (lightBg ? "#1a1a1a" : "#ffffff");
+    var corner = mode === "auto" ? "#ffffff" : c, rgb = parseInt(corner.slice(1), 16), lum = (0.299 * (rgb >> 16 & 255) + 0.587 * (rgb >> 8 & 255) + 0.114 * (rgb & 255)) / 255;
+    var cn = parseInt(c.slice(1), 16), clum = (0.299 * (cn >> 16 & 255) + 0.587 * (cn >> 8 & 255) + 0.114 * (cn & 255)) / 255;
+    return { centre: c, corner: corner, box: lum > 0.5 ? "rgba(0,0,0,.45)" : "rgba(255,255,255,.65)", edge: clum > 0.5 ? "0,0,0" : "255,255,255" };
+  }
+  function wmBlock(it, o) {
+    if (it.wmStrength == null) it.wmStrength = 40;
+    var pv = h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px" });
+    function draw() {
+      pv.innerHTML = "";
+      var on = it.watermark !== false, txt = o.watermarkText || WM_TEXT, a = Math.min(70, Math.max(10, +it.wmStrength || 40)) / 100;
+      [["#f1efe8", true, "Light picture"], ["#1d2733", false, "Dark picture"]].forEach(function (b) {
+        var c = wmColours(it, b[1]);
+        pv.appendChild(h("div", { style: "position:relative;width:260px;height:120px;border-radius:8px;overflow:hidden;background:" + b[0] + ";font:12px Inter,Segoe UI,sans-serif" }, [
+          h("span", { style: "position:absolute;left:8px;top:6px;font-size:10px;color:" + (b[1] ? "#666" : "#aaa"), text: b[2] + (on ? "" : " · no watermark") }),
+          on ? h("span", { style: "position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;white-space:nowrap;font-size:13px;color:" + c.centre + ";opacity:" + a + ";text-shadow:0 0 1px rgba(" + c.edge + ",.75),0 0 1px rgba(" + c.edge + ",.75)", text: txt }) : null,
+          on ? h("span", { style: "position:absolute;right:8px;bottom:8px;padding:2px 6px;font-size:9px;border-radius:3px;color:" + c.corner + ";background:" + c.box, text: txt }) : null]));
+      });
+    }
+    var box = h("div", { style: "border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:4px 14px 12px;margin-top:14px" }, [
+      fBool("Watermark this project's video and photos", it, "watermark", "Your name across the middle and in the corner, burned into the files so copies keep it.", true),
+      h("div", { class: "row" }, [fSelect("Watermark colour", it, "wmColor", [["auto", "Auto (best contrast)"], ["white", "White"], ["dark", "Dark grey"], ["custom", "Custom colour"]]),
+        fColor("Custom colour", it, "wmCustom", "Used when the colour is Custom. Auto: dark text on light pictures, white on dark.")]),
+      fRange("Strength of the middle mark (%)", it, "wmStrength", 10, 70),
+      h("label", { class: "l", text: "Preview" }), pv,
+      h("p", { class: "hint", text: "The files change when you save to the website folder and then double-click “Apply watermarks.bat” in the _site-tools folder. It keeps the originals in “Project media originals (no watermark)” and rebuilds the pages. Then upload files/media/projects, index.html and src/content.js." })]);
+    ["input", "change", "click"].forEach(function (ev) { box.addEventListener(ev, function () { setTimeout(draw, 0); }); });
+    draw(); return box;
+  }
   P.work = function (m) {
     head(m, "Projects", "The founder's project experience, each study with its own video and photos. Check that each client has agreed before naming them.");
     var o = O(DATA, "work"); m.appendChild(headCard(o, true));
+    m.appendChild(card("Watermark", [fText("Watermark text", o, "watermarkText", "Used on every project that has its watermark on. Blank: " + WM_TEXT + ". Colour and strength are set on each project below.")]));
     m.appendChild(card("Projects", [fList(null, A(o, "items"), function (x) { return (x.title || "") + (x.place ? "  ·  " + x.place : ""); }, function (b, it, i, up) {
       b.appendChild(live(fText("Title", it, "title"), up));
       b.appendChild(h("div", { class: "row" }, [live(fText("Place", it, "place"), up), fText("Year", it, "year")]));
@@ -440,7 +474,8 @@
       b.appendChild(fBool("Play silently in a loop on the card", it, "loop", "For short footage without sound, such as drone clips. Off: a play button opens the video with sound."));
       b.appendChild(fMedia("Cover picture", it, "poster", "image", "Shown before the video plays, or on its own when there is no video. Without any picture the card shows text only."));
       b.appendChild(fPhotos("Photos from the study", it, "photos", "Small thumbnails under the text. Visitors click one to see it full size."));
-    }, { title: "New project", place: "", year: "", kind: "", summary: "", metrics: [], video: "", poster: "", videoLabel: "Watch the video", duration: "", loop: false, photos: [], image: "" }, "Add project")]));
+      b.appendChild(wmBlock(it, o));
+    }, { title: "New project", place: "", year: "", kind: "", summary: "", metrics: [], video: "", poster: "", videoLabel: "Watch the video", duration: "", loop: false, photos: [], image: "", watermark: true, wmColor: "auto", wmCustom: "", wmStrength: 40 }, "Add project")]));
     m.appendChild(card("Research", [fText("Heading", o, "researchHeading"), fText("Note", o, "researchIntro", null, 2), fList(null, A(o, "research"), function (x) { return x.title; }, function (b, it, i, up) {
       b.appendChild(live(fText("Title", it, "title"), up)); b.appendChild(h("div", { class: "row" }, [fText("Place", it, "place"), fText("Year", it, "year")])); b.appendChild(fText("Summary", it, "summary", null, 3));
     }, { title: "New research project", place: "", year: "", summary: "" }, "Add research project")], "Research projects, listed compactly below the project cards."));
