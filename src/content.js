@@ -747,7 +747,7 @@ window.RP_CONTENT = {
       "location": "Bhopal, Madhya Pradesh",
       "year": "2026 to present",
       "description": "A city-wide macroscopic model of Bhopal built on origin-destination demand. Static assignment is calibrated on 30 travel-time subpaths against observed travel times, the most congested junctions are validated, and new north-south connections are being tested.",
-      "photo": "files/media/projects/bhopal-city-model.jpg",
+      "photo": "files/media/projects/bhopal-city-model-wm.jpg",
       "video": "files/media/projects/bhopal-city-model.mp4"
     },
     {
@@ -755,7 +755,7 @@ window.RP_CONTENT = {
       "location": "Lucknow, Uttar Pradesh",
       "year": "2026 to present",
       "description": "An integrated 28 km microsimulation model: a 14 km operational stretch for calibration and validation, extended over a further 14 km under construction.",
-      "photo": "files/media/projects/lucknow-twm.jpg",
+      "photo": "files/media/projects/lucknow-twm-wm.jpg",
       "video": "files/media/projects/lucknow-twm.mp4"
     },
     {
@@ -763,7 +763,7 @@ window.RP_CONTENT = {
       "location": "Ujjain, Madhya Pradesh",
       "year": "2026 to present",
       "description": "Simulation of the Hari Phatak bridge and its proposed connecting roads,. Existing and proposed layouts are compared, the network is stress-tested at higher demand, and bottlenecks and conflict points are identified with recommended fixes.",
-      "photo": "files/media/projects/hari-phatak.jpg",
+      "photo": "files/media/projects/hari-phatak-wm.jpg",
       "video": "files/media/projects/hari-phatak.mp4"
     },
     {
@@ -771,7 +771,7 @@ window.RP_CONTENT = {
       "location": "Jabalpur and Rewa, Madhya Pradesh",
       "year": "Apr to Aug 2026",
       "description": "Three separate studies with the same scope, for proposed flyovers on the ISBT corridor and Gwarighat Road in Jabalpur and on the College Square to Dhekha Tiraha corridor in Rewa. Each combined an urban road safety audit (IRC:SP:88 and the URSA toolkit), drone surveys of the key junctions, and calibrated microsimulation of the existing network and the flyover options.",
-      "photo": "files/media/projects/jabalpur-rewa-drone.jpg",
+      "photo": "files/media/projects/jabalpur-rewa-drone-wm.jpg",
       "video": "files/media/projects/jabalpur-rewa-drone.mp4"
     },
     {
@@ -779,7 +779,7 @@ window.RP_CONTENT = {
       "location": "Ujjain, Madhya Pradesh",
       "year": "Feb to Mar 2026",
       "description": "Simulation of the existing network and four alternative alignments for the elevated corridor. The existing network reached gridlock at 115% of today's demand, while the recommended option carried up to 220%.",
-      "photo": "files/media/projects/ujjain-elevated-corridor.jpg",
+      "photo": "files/media/projects/ujjain-elevated-corridor-wm.jpg",
       "video": "files/media/projects/ujjain-elevated-corridor.mp4"
     },
     {
@@ -808,14 +808,14 @@ window.RP_CONTENT = {
           "North-south connectivity"
         ],
         "video": "files/media/projects/bhopal-city-model.mp4",
-        "poster": "files/media/projects/bhopal-city-model.jpg",
+        "poster": "files/media/projects/bhopal-city-model-wm.jpg",
         "videoLabel": "Watch the model summary",
         "duration": "1:52",
         "loop": false,
         "photos": [
-          "files/media/projects/bhopal-city-model-calibration.jpg",
-          "files/media/projects/bhopal-city-model-validation.jpg",
-          "files/media/projects/bhopal-city-model-summary.jpg"
+          "files/media/projects/bhopal-city-model-calibration-wm.jpg",
+          "files/media/projects/bhopal-city-model-validation-wm.jpg",
+          "files/media/projects/bhopal-city-model-summary-wm.jpg"
         ],
         "image": "",
         "watermark": true,
@@ -835,13 +835,13 @@ window.RP_CONTENT = {
           "Existing vs proposed layouts"
         ],
         "video": "files/media/projects/lucknow-twm.mp4",
-        "poster": "files/media/projects/lucknow-twm.jpg",
+        "poster": "files/media/projects/lucknow-twm-wm.jpg",
         "videoLabel": "Watch: Teele Wali Masjid intersection, existing vs proposed",
         "duration": "3:52",
         "loop": false,
         "photos": [
-          "files/media/projects/lucknow-twm-proposed.jpg",
-          "files/media/projects/lucknow-twm-conflict.jpg"
+          "files/media/projects/lucknow-twm-proposed-wm.jpg",
+          "files/media/projects/lucknow-twm-conflict-wm.jpg"
         ],
         "image": "",
         "watermark": true,
@@ -861,13 +861,13 @@ window.RP_CONTENT = {
           "Conflict points identified"
         ],
         "video": "files/media/projects/hari-phatak.mp4",
-        "poster": "files/media/projects/hari-phatak.jpg",
+        "poster": "files/media/projects/hari-phatak-wm.jpg",
         "videoLabel": "Watch the circulation plan summary",
         "duration": "3:46",
         "loop": false,
         "photos": [
-          "files/media/projects/hari-phatak-aerial.jpg",
-          "files/media/projects/hari-phatak-conflicts.jpg"
+          "files/media/projects/hari-phatak-aerial-wm.jpg",
+          "files/media/projects/hari-phatak-conflicts-wm.jpg"
         ],
         "image": "",
         "watermark": true,
@@ -887,17 +887,17 @@ window.RP_CONTENT = {
           "15+ scenarios tested"
         ],
         "video": "files/media/projects/jabalpur-rewa-drone.mp4",
-        "poster": "files/media/projects/jabalpur-rewa-drone.jpg",
+        "poster": "files/media/projects/jabalpur-rewa-drone-wm.jpg",
         "videoLabel": "Drone survey footage",
         "duration": "",
         "loop": true,
         "photos": [
-          "files/media/projects/jabalpur-isbt-deendayal-chowk.jpg",
-          "files/media/projects/jabalpur-bandariya-tiraha.jpg",
-          "files/media/projects/rewa-jai-stambh-chowk.jpg",
-          "files/media/projects/jabalpur-isbt-3d-simulation.jpg",
-          "files/media/projects/rewa-3d-simulation.jpg",
-          "files/media/projects/rewa-site-visit.jpg"
+          "files/media/projects/jabalpur-isbt-deendayal-chowk-wm.jpg",
+          "files/media/projects/jabalpur-bandariya-tiraha-wm.jpg",
+          "files/media/projects/rewa-jai-stambh-chowk-wm.jpg",
+          "files/media/projects/jabalpur-isbt-3d-simulation-wm.jpg",
+          "files/media/projects/rewa-3d-simulation-wm.jpg",
+          "files/media/projects/rewa-site-visit-wm.jpg"
         ],
         "image": "",
         "watermark": true,
@@ -917,14 +917,14 @@ window.RP_CONTENT = {
           "Recommended option: 220%"
         ],
         "video": "files/media/projects/ujjain-elevated-corridor.mp4",
-        "poster": "files/media/projects/ujjain-elevated-corridor.jpg",
+        "poster": "files/media/projects/ujjain-elevated-corridor-wm.jpg",
         "videoLabel": "Watch the 3D walkthrough of the corridor",
         "duration": "3:35",
         "loop": false,
         "photos": [
-          "files/media/projects/ujjain-existing-vs-recommended.jpg",
-          "files/media/projects/ujjain-alignment-aerial.jpg",
-          "files/media/projects/ujjain-elevated-corridor-rob.jpg"
+          "files/media/projects/ujjain-existing-vs-recommended-wm.jpg",
+          "files/media/projects/ujjain-alignment-aerial-wm.jpg",
+          "files/media/projects/ujjain-elevated-corridor-rob-wm.jpg"
         ],
         "image": "",
         "watermark": true,
@@ -944,15 +944,15 @@ window.RP_CONTENT = {
           "IRC:SP:88 safety audit"
         ],
         "video": "files/media/projects/western-bypass-trumpet.mp4",
-        "poster": "files/media/projects/western-bypass-trumpet.jpg",
+        "poster": "files/media/projects/western-bypass-trumpet-wm.jpg",
         "videoLabel": "Watch the trumpet interchange simulation",
         "duration": "1:08",
         "loop": false,
         "photos": [
-          "files/media/projects/western-bypass-alignment.jpg",
-          "files/media/projects/western-bypass-11-mile-model.jpg",
-          "files/media/projects/western-bypass-stress-test.jpg",
-          "files/media/projects/western-bypass-safety-audit.jpg"
+          "files/media/projects/western-bypass-alignment-wm.jpg",
+          "files/media/projects/western-bypass-11-mile-model-wm.jpg",
+          "files/media/projects/western-bypass-stress-test-wm.jpg",
+          "files/media/projects/western-bypass-safety-audit-wm.jpg"
         ],
         "image": "",
         "watermark": true,
