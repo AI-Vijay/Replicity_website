@@ -1426,7 +1426,7 @@ window.RP_CONTENT = {
     ]
   },
   "analytics": {
-    "ga4Id": ""
+    "ga4Id": "G-YBLTTXVQ16"
   },
   "clients": {
     "eyebrow": "Our clients",
